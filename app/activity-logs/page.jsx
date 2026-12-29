@@ -1,6 +1,6 @@
 "use client";
 
-import ListActivityLogs from "@/src/pages/admin/activityLogs/List";
+import ListActivityLogs from "@/src/views/admin/activityLogs/List";
 import AdminProtectedPage from "@/components/routing/AdminProtectedPage";
 
 export default function ActivityLogsPage() {

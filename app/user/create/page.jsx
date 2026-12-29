@@ -1,6 +1,6 @@
 "use client";
 
-import Create from "@/src/pages/admin/users/Create";
+import Create from "@/src/views/admin/users/Create";
 import AdminProtectedPage from "@/components/routing/AdminProtectedPage";
 
 export default function UserCreatePage() {

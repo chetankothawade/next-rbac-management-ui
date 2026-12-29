@@ -1,6 +1,6 @@
 "use client";
 
-import View from "@/src/pages/admin/users/View";
+import View from "@/src/views/admin/users/View";
 import AdminProtectedPage from "@/components/routing/AdminProtectedPage";
 
 export default function UserViewPage() {

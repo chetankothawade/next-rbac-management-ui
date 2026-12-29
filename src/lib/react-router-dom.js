@@ -9,18 +9,6 @@ import {
   useSearchParams as useNextSearchParams,
 } from "next/navigation";
 
-export function BrowserRouter({ children }) {
-  return children;
-}
-
-export function Routes({ children }) {
-  return children;
-}
-
-export function Route() {
-  return null;
-}
-
 export function Link({ to, href, children, ...props }) {
   const nextHref = href ?? to ?? "#";
   return (

@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import http from "../utils/http";
+import { logout } from "./authSlice";
 
 const getAuthToken = (state) =>
   state.auth?.admin?.token || state.auth?.user?.token || null;
@@ -56,6 +57,13 @@ const modulesSlice = createSlice({
         state.loaded = true;
         state.error = action.payload || action.error.message;
         state.list = [];
+      })
+
+      .addCase(logout, (state) => {
+        state.list = [];
+        state.loading = false;
+        state.loaded = false;
+        state.error = null;
       });
   },
 });

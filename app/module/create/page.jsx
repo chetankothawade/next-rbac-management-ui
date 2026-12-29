@@ -1,6 +1,6 @@
 "use client";
 
-import CreateModule from "@/src/pages/admin/modules/Create";
+import CreateModule from "@/src/views/admin/modules/Create";
 import AdminProtectedPage from "@/components/routing/AdminProtectedPage";
 
 export default function ModuleCreatePage() {

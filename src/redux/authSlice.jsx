@@ -1,4 +1,4 @@
-// src/redux/authSlice.js
+// src/redux/authSlice.jsx
 import { createSlice } from "@reduxjs/toolkit";
 
 /** Admin roles */
@@ -17,31 +17,32 @@ const safeParse = (value) => {
   }
 };
 
-/** Load auth from localStorage */
-const getAuthFromStorage = (prefix) => ({
-  user:
-    typeof window !== "undefined"
-      ? safeParse(localStorage.getItem(`${prefix}_user`))
-      : null,
-  token:
-    typeof window !== "undefined"
-      ? localStorage.getItem(`${prefix}_auth_token`)
-      : null,
-  role:
-    typeof window !== "undefined"
-      ? localStorage.getItem(`${prefix}_role`)
-      : null,
-  isAuth:
-    typeof window !== "undefined"
-      ? localStorage.getItem(`${prefix}_is_auth`) === "true"
-      : false,
-});
+const EMPTY_AUTH = {
+  user: null,
+  token: null,
+  role: null,
+  isAuth: false,
+};
 
-/** Initial State */
+/** Load auth from localStorage */
+const getAuthFromStorage = (prefix) => {
+  if (typeof window === "undefined") {
+    return { ...EMPTY_AUTH };
+  }
+
+  return {
+    user: safeParse(localStorage.getItem(`${prefix}_user`)),
+    token: localStorage.getItem(`${prefix}_auth_token`),
+    role: localStorage.getItem(`${prefix}_role`),
+    isAuth: localStorage.getItem(`${prefix}_is_auth`) === "true",
+  };
+};
+
+/** Initial State — deterministic on SSR & initial client render to prevent hydration mismatches */
 const initialState = {
-  admin: getAuthFromStorage("admin"),
-  user: getAuthFromStorage("client"),
-  loading: false,
+  admin: { ...EMPTY_AUTH },
+  user: { ...EMPTY_AUTH },
+  loading: true,
 };
 
 const authSlice = createSlice({
@@ -49,7 +50,7 @@ const authSlice = createSlice({
   initialState,
 
   reducers: {
-    /** 🔥 Called when app boots to load auth from LS */
+    /** Called when app boots on client to hydrate auth from localStorage */
     initAuth: (state) => {
       state.admin = getAuthFromStorage("admin");
       state.user = getAuthFromStorage("client");
@@ -66,22 +67,25 @@ const authSlice = createSlice({
       target.role = role;
       target.isAuth = true;
 
-      // ✅ Only update token if explicitly provided
-      if (token) {
-        target.token = token;
-        localStorage.setItem(`${prefix}_auth_token`, token);
-      }
+      if (typeof window !== "undefined") {
+        if (token) {
+          target.token = token;
+          localStorage.setItem(`${prefix}_auth_token`, token);
+        }
 
-      localStorage.setItem(`${prefix}_user`, JSON.stringify(user));
-      localStorage.setItem(`${prefix}_role`, role);
-      localStorage.setItem(`${prefix}_is_auth`, "true");
+        localStorage.setItem(`${prefix}_user`, JSON.stringify(user));
+        localStorage.setItem(`${prefix}_role`, role);
+        localStorage.setItem(`${prefix}_is_auth`, "true");
+      } else if (token) {
+        target.token = token;
+      }
 
       state.loading = false;
     },
 
     /** Logout */
     logout: (state, action) => {
-      const role = action.payload.role;
+      const role = action.payload?.role;
       const prefix = prefixForRole(role);
 
       const target = prefix === "admin" ? state.admin : state.user;
@@ -91,10 +95,12 @@ const authSlice = createSlice({
       target.role = null;
       target.isAuth = false;
 
-      localStorage.removeItem(`${prefix}_user`);
-      localStorage.removeItem(`${prefix}_auth_token`);
-      localStorage.removeItem(`${prefix}_role`);
-      localStorage.removeItem(`${prefix}_is_auth`);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem(`${prefix}_user`);
+        localStorage.removeItem(`${prefix}_auth_token`);
+        localStorage.removeItem(`${prefix}_role`);
+        localStorage.removeItem(`${prefix}_is_auth`);
+      }
 
       state.loading = false;
     },

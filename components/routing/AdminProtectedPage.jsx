@@ -9,10 +9,16 @@ export default function AdminProtectedPage({
   children,
   module,
   permission = "view",
+  allowedRoles = null,
 }) {
   return (
     <AdminPrivatePage>
-      <ProtectedRoute module={module} permission={permission} element={children} />
+      <ProtectedRoute
+        module={module}
+        permission={permission}
+        allowedRoles={allowedRoles}
+        element={children}
+      />
     </AdminPrivatePage>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import ResetPassword from "@/src/pages/user/auth/ResetPassword";
+import ResetPassword from "@/src/views/user/auth/ResetPassword";
 import ClientPublicPage from "@/components/routing/ClientPublicPage";
 
 export default function ClientResetPasswordPage() {

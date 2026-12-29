@@ -1,6 +1,7 @@
 // src/redux/accessSlice.js
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import http from "../utils/http";
+import { logout } from "./authSlice";
 
 const getAuthToken = (state) =>
   state.auth?.admin?.token || state.auth?.user?.token || null;
@@ -66,6 +67,14 @@ const accessSlice = createSlice({
         state.error = action.payload || action.error?.message;
         state.list = {};
         state.roleModules = [];
+      })
+
+      .addCase(logout, (state) => {
+        state.list = {};
+        state.roleModules = [];
+        state.loading = false;
+        state.loaded = false;
+        state.error = null;
       });
   },
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import ListModule from "@/src/pages/admin/modules/List";
+import ListModule from "@/src/views/admin/modules/List";
 import AdminProtectedPage from "@/components/routing/AdminProtectedPage";
 
 export default function SubModuleListPage() {

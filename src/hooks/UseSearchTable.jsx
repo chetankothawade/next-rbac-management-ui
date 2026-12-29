@@ -1,30 +1,16 @@
-// src/hooks/UseSearchTable.js
-import { useState, useEffect } from "react";
+// src/hooks/UseSearchTable.jsx
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useDebounce } from "use-debounce";
 
-const UseSearchTable = (debounceTime = 1000) => {
-  const [searchParams, setSearchParams] = useSearchParams();
+const UseSearchTable = (debounceTime = 1000, initialValue = null) => {
+  const [searchParams] = useSearchParams();
 
-  // Initial search from URL
-  const initialSearch = searchParams.get("search") || "";
+  const initialSearch =
+    initialValue !== null ? initialValue : searchParams.get("search") || "";
   const [search, setSearch] = useState(initialSearch);
 
-  // Debounce search input
   const [debouncedSearch] = useDebounce(search, debounceTime);
-
-  // Keep URL updated when debounced search changes
-  useEffect(() => {
-    const params = {};
-
-    if (debouncedSearch) params.search = debouncedSearch;
-
-    // Preserve other params like page
-    const page = searchParams.get("page");
-    if (page) params.page = page;
-
-    setSearchParams(params, { replace: true });
-  }, [debouncedSearch, searchParams, setSearchParams]); // ✅ include missing dependencies
 
   return { search, setSearch, debouncedSearch };
 };

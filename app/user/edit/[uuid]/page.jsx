@@ -1,6 +1,6 @@
 "use client";
 
-import Edit from "@/src/pages/admin/users/Edit";
+import Edit from "@/src/views/admin/users/Edit";
 import AdminProtectedPage from "@/components/routing/AdminProtectedPage";
 
 export default function UserEditPage() {

@@ -1,6 +1,6 @@
 "use client";
 
-import Login from "@/src/pages/admin/auth/Login";
+import Login from "@/src/views/admin/auth/Login";
 import AdminPublicPage from "@/components/routing/AdminPublicPage";
 
 export default function LoginPage() {

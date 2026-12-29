@@ -1,12 +1,12 @@
 "use client";
 
-import ModuleAccess from "@/src/pages/admin/modules/ModuleAccess";
-import AdminPrivatePage from "@/components/routing/AdminPrivatePage";
+import ModuleAccess from "@/src/views/admin/modules/ModuleAccess";
+import AdminProtectedPage from "@/components/routing/AdminProtectedPage";
 
 export default function ModulePermissionUserPage() {
   return (
-    <AdminPrivatePage>
+    <AdminProtectedPage allowedRoles={["super_admin", "system_admin"]}>
       <ModuleAccess />
-    </AdminPrivatePage>
+    </AdminProtectedPage>
   );
 }

@@ -1,14 +1,11 @@
 import path from "path";
 
 const nextConfig = {
+  outputFileTracingRoot: path.resolve(process.cwd()),
   webpack(config) {
     config.resolve.alias["react-router-dom"] = path.resolve(
       process.cwd(),
       "src/lib/react-router-dom.js"
-    );
-    config.resolve.alias["framer-motion"] = path.resolve(
-      process.cwd(),
-      "src/lib/framer-motion.js"
     );
 
     return config;

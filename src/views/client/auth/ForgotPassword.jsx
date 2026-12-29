@@ -4,10 +4,10 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import http from "../../../utils/http";
+import authService from "../../../services/authService";
 import { motion } from "../../../lib/framer-motion";
 
-import { emailPattern } from "../../../utils/helpers";
+import { emailPattern } from "../../../utils/validation";
 
 import {
   Container,
@@ -33,7 +33,7 @@ const ClientForgotPassword = () => {
   const onSubmit = async (data) => {
     clearErrors();
     try {
-      const response = await http.post("client/forgot-password", data);
+      const response = await authService.clientForgotPassword(data);
 
       if (response?.data?.status || response?.data?.success) {
         toast.success(response?.data?.message);

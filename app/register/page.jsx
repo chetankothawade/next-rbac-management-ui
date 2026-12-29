@@ -1,5 +1,5 @@
 import Register from "@/src/views/admin/auth/Register";
-import AdminPublicPage from "@/components/routing/AdminPublicPage";
+import AdminPublicPage from "@/src/components/routing/AdminPublicPage";
 
 export const metadata = {
   title: "Register | NACK",

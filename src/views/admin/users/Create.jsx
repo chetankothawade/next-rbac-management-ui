@@ -8,13 +8,13 @@ import { useTranslation } from "react-i18next";
 
 import LayoutWrapper from "../components/LayoutWrapper";
 import userService from "../../../services/userService";
-import FormField from "../../../components/FormFields/FormField";
+import FormField from "../../../components/form/FormField";
 
 import {
   isValidPhone,
   emailPattern,
   passwordPattern,
-} from "../../../utils/helpers";
+} from "../../../utils/validation";
 
 import { Form, Button, Card, Row, Col, Spinner } from "react-bootstrap";
 

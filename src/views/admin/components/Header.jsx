@@ -4,11 +4,12 @@ import React, { useState } from "react";
 import { Dropdown } from "react-bootstrap";
 import { Link } from "react-router-dom";
 
-import { useAuthHandlers } from "../../../redux/authHelpers";
-import { useAuthContext } from "../../../redux/hooks/useAuthContext";
+import { useAuthHandlers } from "../../../hooks/useAuthHandlers";
+import { useAuthContext } from "../../../hooks/useAuthContext";
 
-import http from "../../../utils/http";
-import { formatString, isSuperAdmin } from "../../../utils/helpers";
+import authService from "../../../services/authService";
+import { formatString } from "../../../utils/formatters";
+import { isSuperAdmin } from "../../../utils/rbac";
 import { toggleSidebarMenu } from "../../../lib/layoutAttributes";
 import LightDark from "../../../components/layout/LightDark";
 
@@ -33,7 +34,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
     if (loggingOut) return;
     setLoggingOut(true);
     try {
-      const response = await http.post("logout", { role: authType });
+      const response = await authService.adminLogout(authType);
       handleLogout(response, authType);
     } catch (error) {
       if (process.env.NODE_ENV !== "production") {

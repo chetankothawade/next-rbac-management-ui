@@ -6,10 +6,10 @@ import { Row, Col, Card, Table, Form } from "react-bootstrap";
 import toast from "react-hot-toast";
 
 import LayoutWrapper from "../components/LayoutWrapper";
-import http from "../../../utils/http";
-import { SkeletonTableList } from "../../../components/Skeleton";
+import permissionService from "../../../services/permissionService";
+import { SkeletonTableList } from "../../../components/skeleton";
 
-const ModuleAccess = () => {
+const RoleModuleAccess = () => {
   const [modules, setModules] = useState([]);
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +28,7 @@ const ModuleAccess = () => {
   const fetchMatrix = useCallback(async (signal) => {
     try {
       setLoading(true);
-      const { data } = await http.get("role-modules/matrix", { signal });
+      const { data } = await permissionService.getRoleMatrix({ signal });
       if (signal?.aborted) return;
       const payload = data?.data;
 
@@ -62,7 +62,7 @@ const ModuleAccess = () => {
   /* -------------------------------------------------------------------------- */
   const togglePermission = async (role, moduleId, enabled) => {
     try {
-      await http.post("role-modules/toggle", {
+      await permissionService.toggleRoleModule({
         role,
         module_id: moduleId,
         enabled,
@@ -154,4 +154,4 @@ const ModuleAccess = () => {
   );
 };
 
-export default ModuleAccess;
+export default RoleModuleAccess;

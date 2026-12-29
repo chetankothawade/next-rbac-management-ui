@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import ResetPassword from "@/src/views/user/auth/ResetPassword";
-import ClientPublicPage from "@/components/routing/ClientPublicPage";
+import ResetPassword from "@/src/views/client/auth/ResetPassword";
+import ClientPublicPage from "@/src/components/routing/ClientPublicPage";
 import Loader from "@/src/components/Loader";
 
 export const metadata = {

@@ -11,7 +11,7 @@ import moduleService from "../../../services/moduleService";
 
 import { Row, Col, Card, Form, Button, Spinner, Collapse } from "react-bootstrap";
 import iconNames from "../../../utils/reactFeatherIcons.json";
-import { moduleRoutePattern } from "../../../utils/helpers";
+import { moduleRoutePattern } from "../../../utils/validation";
 
 const ModuleCreate = () => {
   const navigate = useNavigate();

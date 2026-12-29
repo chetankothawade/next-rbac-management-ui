@@ -80,23 +80,23 @@ Client routes:
 ## Structure
 
 ```text
-app/                  # Next.js App Router entrypoints
-components/           # Next-specific providers and route wrappers
+app/                  # Next.js App Router entrypoints and error/loading boundaries
 public/assets/        # served CSS, fonts, images, and theme assets
 src/
-  components/         # shared UI and guard components
-  hooks/              # shared hooks
-  lib/                # Next-compatible router shim
-  pages/              # migrated page components reused by app/
-  redux/              # store and slices
-  services/           # API service layer
-  utils/              # http client, helpers, interceptors
+  components/         # shared UI, form, skeleton, layout, provider, and route guard components
+  hooks/              # shared custom hooks (auth, RBAC, tables, layout)
+  i18n/               # i18next configuration and locale dictionaries
+  lib/                # Next-compatible router shim and layout attribute helpers
+  redux/              # Redux store and slices
+  services/           # API service layer (auth, users, modules, permissions, logs, dashboard)
+  utils/              # http client, interceptors, formatters, validation, RBAC helpers
+  views/              # client-side view components for admin, client, and error pages
 ```
 
 ## Notes
 
 - The old Vite bootstrap files and React Router route config files were removed.
 - Legacy theme CSS and fonts are served from `public/assets` instead of being bundled through Next.
-- Navigation compatibility for existing page components is handled in `src/lib/react-router-dom.js`.
-- Auth state still uses Redux plus browser storage, but bootstrapping now runs through the Next provider layer.
+- Navigation compatibility for existing view components is handled in `src/lib/react-router-dom.jsx`.
+- Auth state still uses Redux plus browser storage, with bootstrapping running through `src/components/providers/AppProviders.jsx`.
 # next-rbac-management-ui

@@ -1,21 +1,5 @@
-// src/utils/helpers.jsx
+// src/utils/formatters.js
 
-/**
- * AUTH / SECURITY HELPERS
- */
-export const SUPER_ADMIN_ROLES = ["super_admin", "system_admin"];
-
-export const isSuperAdmin = (role) => SUPER_ADMIN_ROLES.includes(role);
-
-export const isSafeInternalPath = (url) =>
-  typeof url === "string" &&
-  url.startsWith("/") &&
-  !url.startsWith("//") &&
-  !/[\r\n]/.test(url);
-
-/**
- * PHONE HELPERS
- */
 export const formatPhone = (value = "") => {
   const digits = value.replace(/\D/g, "");
 
@@ -24,24 +8,6 @@ export const formatPhone = (value = "") => {
   return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6, 10)}`;
 };
 
-export const isValidPhone = (value = "") => {
-  const digits = value.replace(/\D/g, "");
-  return digits.length === 10;
-};
-
-/**
- * VALIDATION HELPERS
- */
-export const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-export const passwordPattern = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,128}$/;
-
-export const moduleRoutePattern = /^\/[a-zA-Z0-9\-_/]*$/;
-
-/**
- * GENERAL FORMATTERS
- */
-// Replace _ with space & ucfirst each word
 export const formatString = (str = "") => {
   return str
     .split("_")
@@ -49,9 +15,6 @@ export const formatString = (str = "") => {
     .join(" ");
 };
 
-/**
- * DATE & TIME HELPERS
- */
 export const formatDateDDMMYYYY = (date) => {
   if (!date) return "";
   const d = new Date(date);

@@ -5,12 +5,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { motion } from "../../../lib/framer-motion";
-import http from "../../../utils/http";
+import authService from "../../../services/authService";
 
 import {
   emailPattern,
   passwordPattern
-} from "../../../utils/helpers";
+} from "../../../utils/validation";
 
 import {
   Container,
@@ -50,7 +50,7 @@ const ClientRegister = () => {
         terms: data.terms,
         role: "client",
       };
-      const result = await http.post("client/register", payload);
+      const result = await authService.clientRegister(payload);
 
       if (result.data.status) {
         toast.success("Registration successful!");

@@ -1,5 +1,5 @@
-import Login from "@/src/views/user/auth/Login";
-import ClientPublicPage from "@/components/routing/ClientPublicPage";
+import Login from "@/src/views/client/auth/Login";
+import ClientPublicPage from "@/src/components/routing/ClientPublicPage";
 
 export const metadata = {
   title: "Client Login | NACK",

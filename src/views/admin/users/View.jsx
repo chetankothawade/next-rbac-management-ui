@@ -9,7 +9,7 @@ import LayoutWrapper from "../components/LayoutWrapper";
 import userService from "../../../services/userService";
 
 import { Card, Table, Row, Col, Button, Badge } from "react-bootstrap";
-import { SkeletonLayout, SkeletonDetails } from "../../../components/Skeleton";
+import { SkeletonLayout, SkeletonDetails } from "../../../components/skeleton";
 
 const View = () => {
   const { t } = useTranslation();

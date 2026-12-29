@@ -7,9 +7,10 @@ import toast from "react-hot-toast";
 import Select from 'react-select'
 
 import LayoutWrapper from "../components/LayoutWrapper";
-import http from "../../../utils/http";
+import permissionService from "../../../services/permissionService";
+import userService from "../../../services/userService";
 
-import { SkeletonDropdown, SkeletonTableList } from "../../../components/Skeleton";
+import { SkeletonDropdown, SkeletonTableList } from "../../../components/skeleton";
 
 
 const ModuleAccess = () => {
@@ -46,12 +47,9 @@ const ModuleAccess = () => {
 
     try {
       setLoadingModules(true);
-      const { data } = await http.get(
-        `user-permissions/${encodeURIComponent(userUuid)}/getAll`,
-        {
-          signal,
-        }
-      );
+      const { data } = await permissionService.getUserPermissions(userUuid, {
+        signal,
+      });
       if (signal?.aborted) return;
 
       if (data?.status) {
@@ -76,7 +74,7 @@ const ModuleAccess = () => {
 
     const fetchUsers = async () => {
       try {
-        const { data } = await http.get("users/getList", {
+        const { data } = await userService.getSelectList({
           signal: controller.signal,
         });
         if (controller.signal.aborted) return;
@@ -127,7 +125,7 @@ const ModuleAccess = () => {
     }
 
     try {
-      const { data } = await http.post("user-permissions/toggle", {
+      const { data } = await permissionService.toggleUserPermission({
         userUuid: selectedUser,
         modulePermissionId,
         isChecked,

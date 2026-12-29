@@ -3,7 +3,7 @@
 import { useSelector } from "react-redux";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
-import { isSuperAdmin } from "../utils/helpers";
+import { isSuperAdmin } from "../utils/rbac";
 
 const useAccess = (moduleName, permission) => {
   const pathname = usePathname();

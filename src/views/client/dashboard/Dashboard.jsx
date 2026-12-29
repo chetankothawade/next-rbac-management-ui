@@ -14,11 +14,11 @@ import toast from "react-hot-toast";
 
 import LayoutWrapper from "../components/LayoutWrapper";
 
-import { DashboardSkeleton } from "../../../components/Skeleton";
+import { DashboardSkeleton } from "../../../components/skeleton";
 import dashboardService from "../../../services/dashboardService";
-import { formatDateDDMMYYYY } from "../../../utils/helpers";
+import { formatDateDDMMYYYY } from "../../../utils/formatters";
 
-import { useAuthContext } from "../../../redux/hooks/useAuthContext";
+import { useAuthContext } from "../../../hooks/useAuthContext";
 
 const STORAGE_KEY = "dashboard_currency";
 const DEFAULT_CURRENCY = "INR";

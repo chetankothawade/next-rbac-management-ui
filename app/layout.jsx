@@ -1,7 +1,7 @@
 import "../src/index.css";
 
-import LayoutRootState from "@/components/layout/LayoutRootState";
-import AppProviders from "@/components/providers/AppProviders";
+import LayoutRootState from "@/src/components/layout/LayoutRootState";
+import AppProviders from "@/src/components/providers/AppProviders";
 import { DEFAULT_LAYOUT_ATTRIBUTES } from "@/src/lib/layoutAttributes";
 
 export const metadata = {

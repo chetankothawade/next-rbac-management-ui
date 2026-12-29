@@ -6,9 +6,9 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { motion } from "../../../lib/framer-motion";
 
-import { useAuthHandlers } from "../../../redux/authHelpers";
-import { emailPattern } from "../../../utils/helpers";
-import http from "../../../utils/http";
+import { useAuthHandlers } from "../../../hooks/useAuthHandlers";
+import { emailPattern } from "../../../utils/validation";
+import authService from "../../../services/authService";
 
 import {
   Container,
@@ -61,7 +61,7 @@ const Login = () => {
   const onSubmit = async (data) => {
     clearErrors();
     try {
-      const result = await http.post("login", data);
+      const result = await authService.adminLogin(data);
 
       if (result.data.status) {
         toast.success(result.data.message);

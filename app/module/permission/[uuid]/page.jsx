@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import ModuleAccess from "@/src/views/admin/modules/ModuleAccess";
-import AdminProtectedPage from "@/components/routing/AdminProtectedPage";
+import AdminProtectedPage from "@/src/components/routing/AdminProtectedPage";
 import Loader from "@/src/components/Loader";
 
 export const metadata = {

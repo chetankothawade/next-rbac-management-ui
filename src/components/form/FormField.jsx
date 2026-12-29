@@ -9,7 +9,7 @@ import { Controller } from "react-hook-form";
 import { Form, InputGroup, Button } from "react-bootstrap";
 import Select from "react-select";
 import MultiSelect from "../MultiSelect";
-import { formatPhone } from "../../utils/helpers";
+import { formatPhone } from "../../utils/formatters";
 
 const Flatpickr = dynamic(() => import("react-flatpickr"), { ssr: false });
 const CustomEditor = dynamic(() => import("../CustomEditor"), { ssr: false });

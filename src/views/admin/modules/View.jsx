@@ -5,7 +5,7 @@ import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom"
 import toast from "react-hot-toast";
 
 import LayoutWrapper from "../components/LayoutWrapper";
-import { SkeletonLayout, SkeletonDetails } from "../../../components/Skeleton";
+import { SkeletonLayout, SkeletonDetails } from "../../../components/skeleton";
 
 import { Row, Col, Card, Table, Button } from "react-bootstrap";
 import moduleService from "../../../services/moduleService";

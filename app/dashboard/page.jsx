@@ -1,5 +1,5 @@
 import Dashboard from "@/src/views/admin/dashboard/Dashboard";
-import AdminPrivatePage from "@/components/routing/AdminPrivatePage";
+import AdminPrivatePage from "@/src/components/routing/AdminPrivatePage";
 
 export const metadata = {
   title: "Dashboard | NACK",

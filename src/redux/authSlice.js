@@ -1,12 +1,9 @@
 // src/redux/authSlice.jsx
 import { createSlice } from "@reduxjs/toolkit";
-
-/** Admin roles */
-const adminRoles = ["admin", "super_admin", "system_admin", "editor"];
+import { isAdminRole } from "../utils/rbac";
 
 /** Select prefix based on role */
-const prefixForRole = (role) =>
-  adminRoles.includes(role) ? "admin" : "client";
+const prefixForRole = (role) => (isAdminRole(role) ? "admin" : "client");
 
 /** Safe JSON parse */
 const safeParse = (value) => {

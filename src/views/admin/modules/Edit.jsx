@@ -19,9 +19,9 @@ import {
   Collapse
 } from "react-bootstrap";
 
-import { SkeletonLayout, SkeletonForm } from "../../../components/Skeleton";
+import { SkeletonLayout, SkeletonForm } from "../../../components/skeleton";
 import iconNames from "../../../utils/reactFeatherIcons.json";
-import { moduleRoutePattern } from "../../../utils/helpers";
+import { moduleRoutePattern } from "../../../utils/validation";
 
 const EditModule = () => {
   const navigate = useNavigate();

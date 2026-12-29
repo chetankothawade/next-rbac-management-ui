@@ -7,9 +7,9 @@ import { Collapse, Container, Nav } from 'react-bootstrap';
 import { Link } from "react-router-dom";
 import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
-import SidebarSkeleton from "../../../components/Skeleton/SidebarSkeleton";
+import SidebarSkeleton from "../../../components/skeleton/SidebarSkeleton";
 import iconNames from "../../../utils/reactFeatherIcons.json";
-import { isSafeInternalPath } from "../../../utils/helpers";
+import { isSafeInternalPath } from "../../../utils/validation";
 import { closeMobileSidebar } from "../../../lib/layoutAttributes";
 
 const closeSidebarOnMobile = () => closeMobileSidebar(true);

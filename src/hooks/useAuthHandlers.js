@@ -4,12 +4,10 @@ import { useCallback } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { loginSuccess, logout } from "./authSlice";
+import { loginSuccess, logout } from "../redux/authSlice";
+import { isAdminRole } from "../utils/rbac";
 
-const getRoleBasePath = (role) => {
-  const adminRoles = ["admin", "super_admin", "system_admin", "editor"];
-  return adminRoles.includes(role) ? "" : "/client";
-};
+const getRoleBasePath = (role) => (isAdminRole(role) ? "" : "/client");
 
 export const useAuthHandlers = () => {
   const dispatch = useDispatch();

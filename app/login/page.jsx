@@ -1,5 +1,5 @@
 import Login from "@/src/views/admin/auth/Login";
-import AdminPublicPage from "@/components/routing/AdminPublicPage";
+import AdminPublicPage from "@/src/components/routing/AdminPublicPage";
 
 export const metadata = {
   title: "Admin Login | NACK",

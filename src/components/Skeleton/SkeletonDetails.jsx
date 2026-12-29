@@ -1,7 +1,7 @@
-// SkeletonDetailsTable.jsx
+// SkeletonDetails.jsx
 import React from "react";
 
-const SkeletonDetailsTable = ({ rows = 8 }) => {
+const SkeletonDetails = ({ rows = 8 }) => {
   return (
     <div className="table-responsive">
       <table className="table table-bordered">
@@ -31,4 +31,4 @@ const SkeletonDetailsTable = ({ rows = 8 }) => {
   );
 };
 
-export default SkeletonDetailsTable;
+export default SkeletonDetails;

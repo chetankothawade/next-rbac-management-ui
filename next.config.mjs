@@ -64,7 +64,7 @@ const nextConfig = {
   webpack(config) {
     config.resolve.alias["react-router-dom"] = path.resolve(
       process.cwd(),
-      "src/lib/react-router-dom.js"
+      "src/lib/react-router-dom.jsx"
     );
 
     return config;

@@ -1,5 +1,5 @@
 import ForgotPassword from "@/src/views/admin/auth/ForgotPassword";
-import AdminPublicPage from "@/components/routing/AdminPublicPage";
+import AdminPublicPage from "@/src/components/routing/AdminPublicPage";
 
 export const metadata = {
   title: "Forgot Password | NACK",

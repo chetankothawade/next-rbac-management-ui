@@ -1,5 +1,5 @@
-import Dashboard from "@/src/views/user/dashboard/Dashboard";
-import ClientPrivatePage from "@/components/routing/ClientPrivatePage";
+import Dashboard from "@/src/views/client/dashboard/Dashboard";
+import ClientPrivatePage from "@/src/components/routing/ClientPrivatePage";
 
 export const metadata = {
   title: "Client Dashboard | NACK",

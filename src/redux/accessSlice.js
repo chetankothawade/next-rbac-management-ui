@@ -1,6 +1,5 @@
-// src/redux/accessSlice.js
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import http from "../utils/http";
+import permissionService from "../services/permissionService";
 import { logout } from "./authSlice";
 
 const getAuthToken = (state) =>
@@ -23,10 +22,7 @@ export const fetchAccess = createAsyncThunk(
           }
         : undefined;
 
-      const response = await http.get(
-        `user-permissions/${encodeURIComponent(userUuid)}/module-access`,
-        config
-      );
+      const response = await permissionService.getModuleAccess(userUuid, config);
       return response.data; // contains status, message, data
     } catch (error) {
       return rejectWithValue(

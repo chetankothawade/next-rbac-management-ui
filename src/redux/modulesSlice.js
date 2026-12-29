@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import http from "../utils/http";
+import permissionService from "../services/permissionService";
 import { logout } from "./authSlice";
 
 const getAuthToken = (state) =>
@@ -18,7 +18,7 @@ export const fetchModules = createAsyncThunk(
           }
         : undefined;
 
-      const res = await http.get("user-permissions/side-menu", config);
+      const res = await permissionService.getSideMenu(config);
       return res.data;
     } catch (error) {
       return rejectWithValue(

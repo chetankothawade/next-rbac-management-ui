@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Profile from "@/src/views/admin/users/Profile";
-import AdminPrivatePage from "@/components/routing/AdminPrivatePage";
+import AdminPrivatePage from "@/src/components/routing/AdminPrivatePage";
 import Loader from "@/src/components/Loader";
 
 export const metadata = {

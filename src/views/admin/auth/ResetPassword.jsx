@@ -4,13 +4,13 @@ import React, { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import http from "../../../utils/http";
+import authService from "../../../services/authService";
 import { motion } from "../../../lib/framer-motion";
 
 import {
   passwordPattern,
   emailPattern,
-} from "../../../utils/helpers";
+} from "../../../utils/validation";
 
 import {
   Container,
@@ -56,7 +56,7 @@ const ResetPassword = () => {
   const onSubmit = async (data) => {
     clearErrors();
     try {
-      const response = await http.post("reset-password", data);
+      const response = await authService.adminResetPassword(data);
 
       if (response?.data?.status) {
         toast.success(response?.data?.message);

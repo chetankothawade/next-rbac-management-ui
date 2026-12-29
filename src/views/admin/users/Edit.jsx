@@ -13,21 +13,21 @@ import { useTranslation } from "react-i18next";
 
 import LayoutWrapper from "../components/LayoutWrapper";
 import userService from "../../../services/userService";
-import { useAuthContext } from "../../../redux/hooks/useAuthContext";
-import { useAuthHandlers } from "../../../redux/authHelpers";
-import FormField from "../../../components/FormFields/FormField";
+import { useAuthContext } from "../../../hooks/useAuthContext";
+import { useAuthHandlers } from "../../../hooks/useAuthHandlers";
+import FormField from "../../../components/form/FormField";
 
 import { Form, Button, Card, Row, Col, Spinner } from "react-bootstrap";
 import {
   SkeletonLayout,
   SkeletonForm,
-} from "../../../components/Skeleton";
+} from "../../../components/skeleton";
 
 import {
   isValidPhone,
   emailPattern,
   passwordPattern,
-} from "../../../utils/helpers";
+} from "../../../utils/validation";
 
 const Edit = () => {
   const { t } = useTranslation();

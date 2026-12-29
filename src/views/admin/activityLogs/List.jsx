@@ -14,7 +14,7 @@ import {
 
 import LayoutWrapper from "../components/LayoutWrapper";
 import Pagination from "../../../components/Pagination";
-import { SkeletonLayout, SkeletonTableList } from "../../../components/Skeleton";
+import { SkeletonLayout, SkeletonTableList } from "../../../components/skeleton";
 
 // Hooks
 import usePagination from "../../../hooks/usePagination";
@@ -22,7 +22,7 @@ import useSearchTable from "../../../hooks/useSearchTable";
 import useSortableTable from "../../../hooks/useSortableTable";
 import useAccess from "../../../hooks/useAccess";
 
-import { formatDateTimeDDMMYYYY_12H, formatString } from "../../../utils/helpers";
+import { formatDateTimeDDMMYYYY_12H, formatString } from "../../../utils/formatters";
 
 // Service
 import activityLogService from "../../../services/activityLogService";

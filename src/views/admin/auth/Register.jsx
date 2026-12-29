@@ -6,12 +6,12 @@ import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { motion } from "../../../lib/framer-motion";
 
-import http from "../../../utils/http";
+import authService from "../../../services/authService";
 
 import {
   emailPattern,
   passwordPattern,
-} from "../../../utils/helpers";
+} from "../../../utils/validation";
 
 import {
   Container,
@@ -51,7 +51,7 @@ const Register = () => {
         terms: data.terms,
         role: "admin",
       };
-      const result = await http.post("register", payload);
+      const result = await authService.adminRegister(payload);
 
       if (result.data.status) {
         toast.success(result.data.message);

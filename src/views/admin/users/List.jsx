@@ -6,7 +6,7 @@ import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { isSuperAdmin } from "../../../utils/helpers";
+import { isSuperAdmin } from "../../../utils/rbac";
 
 import {
   Row,
@@ -21,7 +21,7 @@ import {
 
 import LayoutWrapper from "../components/LayoutWrapper";
 import Pagination from "../../../components/Pagination";
-import { SkeletonLayout, SkeletonTable } from "../../../components/Skeleton";
+import { SkeletonLayout, SkeletonTable } from "../../../components/skeleton";
 
 // Services
 import userService from "../../../services/userService";

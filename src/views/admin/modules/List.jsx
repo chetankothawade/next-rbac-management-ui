@@ -11,7 +11,7 @@ import {
 
 import LayoutWrapper from "../components/LayoutWrapper";
 import Pagination from "../../../components/Pagination";
-import { SkeletonLayout, SkeletonTable } from "../../../components/Skeleton";
+import { SkeletonLayout, SkeletonTable } from "../../../components/skeleton";
 
 // Services
 import moduleService from "../../../services/moduleService";

@@ -5,11 +5,9 @@ import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { motion } from "../../../lib/framer-motion";
-import http from "../../../utils/http";
-import { useAuthHandlers } from "../../../redux/authHelpers";
-import {
-  emailPattern,
-} from "../../../utils/helpers";
+import authService from "../../../services/authService";
+import { useAuthHandlers } from "../../../hooks/useAuthHandlers";
+import { emailPattern } from "../../../utils/validation";
 
 import {
   Container,
@@ -65,7 +63,7 @@ const ClientLogin = () => {
   const onSubmit = async (data) => {
     clearErrors();
     try {
-      const result = await http.post("client/login", data);
+      const result = await authService.clientLogin(data);
 
       if (result.data.status) {
         toast.success(result.data.message);

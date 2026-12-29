@@ -4,10 +4,10 @@ import React, { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import http from "../../../utils/http";
+import authService from "../../../services/authService";
 import { motion } from "../../../lib/framer-motion";
 
-import { passwordPattern, emailPattern } from "../../../utils/helpers";
+import { passwordPattern, emailPattern } from "../../../utils/validation";
 
 import {
     Container,
@@ -54,7 +54,7 @@ const ClientResetPassword = () => {
         clearErrors();
         try {
             // ADMIN resets use POST "reset-password"
-            const response = await http.post("client/reset-password", data);
+            const response = await authService.clientResetPassword(data);
 
             if (response?.data?.status) {
                 toast.success(response?.data?.message);

@@ -49,6 +49,13 @@ const userService = {
   clientList: () => {
     return http.get(`clients/list`);
   },
+
+  /**
+   * Get compact user list for dropdowns
+   */
+  getSelectList: (config = {}) => {
+    return http.get("users/getList", config);
+  },
 };
 
 export default userService;

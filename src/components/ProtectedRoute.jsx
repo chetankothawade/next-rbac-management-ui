@@ -5,7 +5,7 @@ import { Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Loader from "../components/Loader";
 import { fetchAccess } from "../redux/accessSlice";
-import { isSuperAdmin } from "../utils/helpers";
+import { isSuperAdmin } from "../utils/rbac";
 
 const ProtectedRoute = ({
   element,

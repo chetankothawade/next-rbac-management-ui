@@ -2,7 +2,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 /** Admin roles */
-const adminRoles = ["admin", "super_admin", "editor"];
+const adminRoles = ["admin", "super_admin", "system_admin", "editor"];
 
 /** Select prefix based on role */
 const prefixForRole = (role) =>

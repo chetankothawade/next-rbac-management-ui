@@ -1,3 +1,4 @@
+import axios from "axios";
 import toast from "react-hot-toast";
 import http from "./http";
 import { logout } from "../redux/authSlice";
@@ -56,6 +57,14 @@ export const setupAxiosInterceptors = (store) => {
   http.interceptors.response.use(
     (response) => response,
     (error) => {
+      if (
+        axios.isCancel(error) ||
+        error?.code === "ERR_CANCELED" ||
+        error?.name === "CanceledError"
+      ) {
+        return Promise.reject(error);
+      }
+
       if (error.response) {
         const { status, data } = error.response;
         const reqUrl = String(error.config?.url || "").replace(/^\/+/, "");

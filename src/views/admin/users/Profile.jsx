@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import {
   Link,
@@ -39,6 +40,7 @@ const Profile = () => {
 
   const { authUuid } = useAuthContext();
   const isOwnProfile = String(authUuid) === String(uuid);
+  const accessLoaded = useSelector((state) => state.access.loaded);
   const canViewUsers = useAccess("Users", "view");
 
   const { handleLoginAuth } = useAuthHandlers();
@@ -70,10 +72,10 @@ const Profile = () => {
   });
 
   useEffect(() => {
-    if (authUuid && !isOwnProfile && !canViewUsers) {
+    if (authUuid && !isOwnProfile && accessLoaded && !canViewUsers) {
       navigate("/forbidden", { replace: true });
     }
-  }, [authUuid, isOwnProfile, canViewUsers, navigate]);
+  }, [authUuid, isOwnProfile, accessLoaded, canViewUsers, navigate]);
 
   /* -----------------------------
      FETCH USER

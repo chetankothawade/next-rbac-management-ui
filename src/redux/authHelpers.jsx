@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { loginSuccess, logout } from "./authSlice";
 
 const getRoleBasePath = (role) => {
-  const adminRoles = ["admin", "super_admin", "editor"];
+  const adminRoles = ["admin", "super_admin", "system_admin", "editor"];
   return adminRoles.includes(role) ? "" : "/client";
 };
 

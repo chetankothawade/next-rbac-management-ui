@@ -61,7 +61,7 @@ const EditModule = () => {
     return <IconComponent size={16} />;
   };
 
-  /** Fetch parent list and module details together */
+  /** Load module details and parent module options concurrently, tolerating partial failures. */
   useEffect(() => {
     const controller = new AbortController();
 
@@ -117,7 +117,7 @@ const EditModule = () => {
     return () => controller.abort();
   }, [uuid, router, setValue]);
 
-  /** Update Module */
+  /** Update module record and return to either its parent sub-module list or paginated module table. */
   const updateModule = async (formData) => {
     try {
       const payload = {

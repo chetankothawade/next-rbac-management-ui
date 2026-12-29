@@ -1,9 +1,13 @@
 import http from "../utils/http";
 
+/** API service for module and sub-module CRUD operations. */
 const moduleService = {
-    /* -------------------------------------------------------------
-       LIST MODULES  (with optional parentId)
-       ------------------------------------------------------------- */
+    /**
+     * List modules or sub-modules with pagination/sorting query parameters.
+     * @param {string|number|null} [parentId=null]
+     * @param {Object} [params={}]
+     * @param {Object} [config={}]
+     */
     list: (parentId = null, params = {}, config = {}) => {
         const queryParams = new URLSearchParams({
             ...params,
@@ -13,44 +17,27 @@ const moduleService = {
         return http.get(`modules?${queryParams.toString()}`, config);
     },
 
-    /* -------------------------------------------------------------
-       GET SINGLE MODULE
-       ------------------------------------------------------------- */
     get: (id, config = {}) => {
         return http.get(`modules/${encodeURIComponent(id)}`, config);
     },
 
-    /* -------------------------------------------------------------
-       CREATE MODULE
-       ------------------------------------------------------------- */
     create: (data) => {
         return http.post("modules", data);
     },
 
-    /* -------------------------------------------------------------
-       UPDATE MODULE
-       ------------------------------------------------------------- */
     update: (id, data) => {
         return http.put(`modules/${encodeURIComponent(id)}`, data);
     },
 
-    /* -------------------------------------------------------------
-       DELETE MODULE
-       ------------------------------------------------------------- */
     delete: (id) => {
         return http.delete(`modules/${encodeURIComponent(id)}`);
     },
 
-    /* -------------------------------------------------------------
-       UPDATE STATUS (activate/inactivate)
-       ------------------------------------------------------------- */
     updateStatus: (id, status) => {
         return http.put(`modules/${encodeURIComponent(id)}/active`, { status });
     },
 
-    /* -------------------------------------------------------------
-      GET  MODULE LIST
-      ------------------------------------------------------------- */
+    /** Fetch flat module list for parent-module dropdown selection. */
     getList: (config = {}) => {
         return http.get("modules/module/getList/", config);
     },

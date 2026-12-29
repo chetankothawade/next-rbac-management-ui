@@ -1,6 +1,11 @@
-// src/hooks/useSortableTable.jsx
 import { useState, useCallback } from "react";
 
+/**
+ * Track active sort column/direction and reset pagination to page 1 on sort changes.
+ * @param {string} defaultSortField
+ * @param {"asc"|"desc"} defaultSortOrder
+ * @param {(page: number) => void} setPage
+ */
 function useSortableTable(defaultSortField, defaultSortOrder, setPage) {
   const [sortedField, setSortedField] = useState(defaultSortField);
   const [sortedBy, setSortedBy] = useState(defaultSortOrder);

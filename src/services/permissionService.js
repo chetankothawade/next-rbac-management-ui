@@ -1,6 +1,6 @@
-// src/services/permissionService.js
 import http from "../utils/http";
 
+/** API service for sidebar navigation menus, user permissions, and role-module matrices. */
 const permissionService = {
   getSideMenu: (config = {}) =>
     http.get("user-permissions/side-menu", config),

@@ -63,9 +63,7 @@ const Edit = () => {
     mode: "onChange",
   });
 
-  /* -----------------------------
-     FETCH USER
-  ----------------------------- */
+  /** Fetch current user attributes to prefill the edit form. */
   const fetchUser = useCallback(async (signal) => {
     try {
       setLoading(true);
@@ -105,9 +103,7 @@ const Edit = () => {
     return () => controller.abort();
   }, [fetchUser]);
 
-  /* -----------------------------
-     UPDATE USER
-  ----------------------------- */
+  /** Submit user edits, sync Redux auth profile if editing self, and redirect back to the list. */
   const updateUser = async (formData) => {
     clearErrors();
     try {

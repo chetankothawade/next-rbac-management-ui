@@ -22,9 +22,7 @@ const RoleModuleAccess = () => {
     };
   }, []);
 
-  /* -------------------------------------------------------------------------- */
-  /*                              Fetch Matrix                                  */
-  /* -------------------------------------------------------------------------- */
+  /** Fetch role-by-module access matrix for super-admin configuration. */
   const fetchMatrix = useCallback(async (signal) => {
     try {
       setLoading(true);
@@ -57,9 +55,7 @@ const RoleModuleAccess = () => {
     return () => controller.abort();
   }, [fetchMatrix]);
 
-  /* -------------------------------------------------------------------------- */
-  /*                           Toggle Permission                                 */
-  /* -------------------------------------------------------------------------- */
+  /** Persist role-module toggle on the backend and mirror the updated state locally. */
   const togglePermission = async (role, moduleId, enabled) => {
     try {
       await permissionService.toggleRoleModule({
@@ -70,7 +66,6 @@ const RoleModuleAccess = () => {
 
       if (!isMountedRef.current) return;
 
-      // Optimistic update
       setModules((prev) =>
         prev.map((m) =>
           m.id === moduleId
@@ -89,9 +84,6 @@ const RoleModuleAccess = () => {
     }
   };
 
-  /* -------------------------------------------------------------------------- */
-  /*                                  Render                                    */
-  /* -------------------------------------------------------------------------- */
   return (
     <LayoutWrapper>
       {/* Header */}

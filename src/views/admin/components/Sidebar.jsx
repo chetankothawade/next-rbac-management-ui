@@ -16,14 +16,14 @@ const closeSidebarOnMobile = () => closeMobileSidebar(true);
 
 const iconNameSet = new Set(iconNames);
 
-// Icon Renderer using Factory Pattern
+/** Render a Feather icon component validated against the backend icon allowlist, falling back to Grid. */
 const renderIcon = (iconName) => {
   const safeName = iconNameSet.has(iconName) ? iconName : "Grid";
   const IconComponent = FeatherIcons[safeName] || FeatherIcons.Grid;
   return <IconComponent size={20} className="icon-dual" />;
 };
 
-// Simple Menu Item Component (SRP: Handles simple menu rendering)
+/** Render a leaf sidebar navigation link after verifying its path is internal. */
 const SimpleMenuItem = ({ mod, pathname }) => {
   const safeUrl = isSafeInternalPath(mod.url) ? mod.url : "#";
 
@@ -42,7 +42,7 @@ const SimpleMenuItem = ({ mod, pathname }) => {
   );
 };
 
-// Collapsible Menu Item Component (SRP: Handles collapsible menu rendering)
+/** Render an expandable parent menu item and its child navigation links. */
 const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, pathname }) => (
   <li className="nav-item">
     <a
@@ -84,7 +84,7 @@ const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, pathname }) => (
   </li>
 );
 
-// Main Sidebar Component (SRP: Orchestrates the sidebar layout and state)
+/** Admin navigation sidebar backed by the user's authorized Redux module tree. */
 const Sidebar = () => {
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState(null);
@@ -112,7 +112,6 @@ const Sidebar = () => {
             ) : (
               <ul className="navbar-nav" id="navbar-nav">
                 {list.map((mod) => {
-                  // Strategy Pattern: Choose rendering strategy based on menu type
                   if (!mod.children || mod.children.length === 0) {
                     return <SimpleMenuItem key={mod.id} mod={mod} pathname={pathname} />;
                   } else {

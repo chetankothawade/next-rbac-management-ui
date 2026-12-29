@@ -1,15 +1,13 @@
-// src/services/authService.js
 import http from "../utils/http";
 
+/** Authentication endpoints split by admin and client portals. */
 const authService = {
-  // Admin Auth
   adminLogin: (data) => http.post("login", data),
   adminRegister: (data) => http.post("register", data),
   adminForgotPassword: (data) => http.post("forgot-password", data),
   adminResetPassword: (data) => http.post("reset-password", data),
   adminLogout: (role) => http.post("logout", { role }),
 
-  // Client Auth
   clientLogin: (data) => http.post("client/login", data),
   clientRegister: (data) => http.post("client/register", data),
   clientForgotPassword: (data) => http.post("client/forgot-password", data),

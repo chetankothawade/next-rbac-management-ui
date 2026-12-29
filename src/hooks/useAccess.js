@@ -6,6 +6,13 @@ import { useMemo } from "react";
 import { isSuperAdmin } from "../utils/rbac";
 import { selectNormalizedAccess } from "../redux/accessSlice";
 
+/**
+ * Evaluate whether the current portal user has `permission` on `moduleName`.
+ * Super-admin roles bypass granular module checks; comparisons are case-insensitive.
+ * @param {string} moduleName
+ * @param {string} permission
+ * @returns {boolean}
+ */
 const useAccess = (moduleName, permission) => {
   const pathname = usePathname();
   const isClient = /^\/client(\/|$)/.test(pathname);

@@ -6,6 +6,9 @@ import { useDispatch } from "react-redux";
 import { fetchModules } from "../redux/modulesSlice";
 import { fetchAccess } from "../redux/accessSlice";
 
+/**
+ * Lazily load sidebar modules and user RBAC permissions once per authenticated session.
+ */
 export default function usePermissionBootstrap({
   token,
   userUuid,

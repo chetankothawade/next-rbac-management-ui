@@ -14,23 +14,24 @@ import LayoutWrapper from "../components/LayoutWrapper";
 import Pagination from "../../../components/Pagination";
 import { SkeletonLayout, SkeletonTable } from "../../../components/skeleton";
 
-// Services
 import moduleService from "../../../services/moduleService";
 
-// Hooks
 import usePagination from "../../../hooks/usePagination";
 import useQueryParams from "../../../hooks/useQueryParams";
 import useSearchTable from "../../../hooks/useSearchTable";
 import useSortableTable from "../../../hooks/useSortableTable";
 import useAccess from "../../../hooks/useAccess";
 
+/**
+ * Module and sub-module directory view.
+ * When `uuid` (`parentId`) is present in the route, scopes the table to child sub-modules.
+ */
 const ModuleList = () => {
 
-    const { uuid: parentId } = useParams(); // parent module id for sub-modules
+    const { uuid: parentId } = useParams();
     const router = useRouter();
     const [searchParams, setSearchParams] = useQueryParams();
 
-    /* ----------------- Local State ----------------- */
     const [loading, setLoading] = useState(false);
     const [modules, setModules] = useState([]);
     const [pagination, setPagination] = useState({
@@ -50,29 +51,23 @@ const ModuleList = () => {
         };
     }, []);
 
-    /* ----------------- URL Defaults ----------------- */
     const initialPage = Number(searchParams.get("page")) || 1;
     const initialSearch = searchParams.get("search") || "";
     const initialSortedField = searchParams.get("sortedField") || "id";
     const initialSortedBy = searchParams.get("sortedBy") || "desc";
 
-    /* ----------------- Hooks ----------------- */
     const { page, setPage, handlePageClick } = usePagination(initialPage);
     const { search, setSearch, debouncedSearch } = useSearchTable(800, initialSearch);
     const { sortedField, sortedBy, handleSortByColumn, renderSortingIcon } =
         useSortableTable(initialSortedField, initialSortedBy, setPage);
 
-    /* ----------------- Permissions ----------------- */
     const canCreate = useAccess("Modules", "create");
     const canEdit = useAccess("Modules", "edit");
     const canDelete = useAccess("Modules", "delete");
     const canStatus = useAccess("Modules", "status");
     const canView = useAccess("Modules", "view");
 
-
-    /* ---------------------------------------------------------
-       FETCH MODULES  (SERVICE)
-    --------------------------------------------------------- */
+    /** Fetch paginated top-level modules or sub-modules under `parentId`. */
     const fetchModules = useCallback(async (signal) => {
         setLoading(true);
 
@@ -117,7 +112,7 @@ const ModuleList = () => {
         return () => controller.abort();
     }, [fetchModules]);
 
-    /* ----------------- Sync URL With Params ----------------- */
+    // Sync URL query params after initial mount so edits preserve filter state
     useEffect(() => {
         if (!hasMountedSyncRef.current) {
             hasMountedSyncRef.current = true;
@@ -139,9 +134,7 @@ const ModuleList = () => {
     }, [page, debouncedSearch, sortedField, sortedBy, setSearchParams]);
 
 
-    /* ---------------------------------------------------------
-       DELETE MODULE (SERVICE)
-    --------------------------------------------------------- */
+    /** Confirm and delete a module, then refresh the current page. */
     const deleteModule = useCallback(
         async (id) => {
             const confirm = await Swal.fire({
@@ -174,9 +167,7 @@ const ModuleList = () => {
         [fetchModules]
     );
 
-    /* ---------------------------------------------------------
-       TOGGLE STATUS (SERVICE)
-    --------------------------------------------------------- */
+    /** Confirm and toggle a module's active/inactive status, then refresh the list. */
     const toggleStatus = useCallback(
         async (id, status) => {
             const next = status === "active" ? "inactive" : "active";
@@ -211,9 +202,6 @@ const ModuleList = () => {
         [fetchModules]
     );
 
-    /* =========================================================
-       RENDER UI
-    ========================================================= */
     return (
         <LayoutWrapper>
             {loading ? (

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+/** Track window scroll position (>50px) to toggle the elevated header shadow class. */
 export default function useHeaderShadow() {
   const [headerClass, setHeaderClass] = useState("");
 

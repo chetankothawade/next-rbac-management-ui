@@ -33,11 +33,16 @@ function appendQueryParams(target, source) {
   });
 }
 
+/**
+ * Manage readable/writable URL query parameters on Next.js App Router pages,
+ * mirroring the `[searchParams, setSearchParams]` tuple used by table views.
+ */
 export default function useQueryParams() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const searchParamsString = searchParams.toString();
+  // Keep latest query string in a ref so functional updates see current params without re-creating setSearchParams
   const searchParamsRef = useRef(searchParamsString);
 
   useEffect(() => {

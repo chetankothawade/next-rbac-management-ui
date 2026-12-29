@@ -62,6 +62,10 @@ const customStyles = {
   menu: (def) => ({ ...def, zIndex: 9999 }),
 };
 
+/**
+ * Multi-select wrapper around `react-select` supporting optional filtered "Select All"
+ * behavior with indeterminate checkbox feedback.
+ */
 const MultiSelect = ({
   placeholder = "-- Select --",
   className = "nack-react-select",
@@ -116,6 +120,7 @@ const MultiSelect = ({
     const safeSelected = selected ?? [];
     const safeValue = value ?? [];
 
+    // Selecting "*" adds all currently filtered options while preserving prior out-of-filter selections
     if (
       safeSelected.length > 0 &&
       !isAllSelected &&

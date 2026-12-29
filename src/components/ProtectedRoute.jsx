@@ -7,6 +7,10 @@ import Redirect from "./routing/Redirect";
 import { fetchAccess } from "../redux/accessSlice";
 import { isSuperAdmin } from "../utils/rbac";
 
+/**
+ * Role and RBAC permission guard for protected admin views.
+ * Note: Client-side enforcement only; backend endpoints must independently validate authorization.
+ */
 const ProtectedRoute = ({
   element,
   permission = "view",
@@ -25,6 +29,7 @@ const ProtectedRoute = ({
   const userUuid = userData?.user?.uuid;
   const userRole = userData?.role || userData?.user?.role;
 
+  // Ensure RBAC permissions are loaded even on routes checked before LayoutWrapper mounts.
   useEffect(() => {
     if (userUuid && !loading && !loaded) {
       dispatch(fetchAccess(userUuid));

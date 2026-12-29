@@ -1,8 +1,6 @@
 /**
- * Dashboard Page
- * -------------------------------------------------
- * Displays invoice KPIs, revenue chart, invoices,
- * top clients, and currency-based summaries.
+ * Client portal invoice KPI dashboard displaying currency-filtered summary cards,
+ * recent invoices, and upcoming due invoices.
  */
 
 "use client";
@@ -42,21 +40,10 @@ const StatCount = React.memo(({ value }) => (
 
 
 const Dashboard = () => {
-  /* -----------------------------------------------------------
-   * Loading States
-   * --------------------------------------------------------- */
   const [loading, setLoading] = useState(true);
   const [currencyLoading, setCurrencyLoading] = useState(false);
-
-  /* -----------------------------------------------------------
-   * Currency State
-   * --------------------------------------------------------- */
   const [currencies, setCurrencies] = useState([]);
   const [selectedCurrency, setSelectedCurrency] = useState(null);
-
-  /* -----------------------------------------------------------
-   * Dashboard State
-   * --------------------------------------------------------- */
   const [stats, setStats] = useState({
     totalInvoices: 0,
     paidInvoices: 0,
@@ -70,13 +57,9 @@ const Dashboard = () => {
   const [recentInvoices, setRecentInvoices] = useState([]);
   const [upcomingInvoices, setUpcomingInvoices] = useState([]);
 
-  /** 🔐 Auth Context */
   const { authUuid } = useAuthContext();
 
-
-  /* -----------------------------------------------------------
-   * Fetch Currency List
-   * --------------------------------------------------------- */
+  /** Fetch available invoice currencies and restore the previously selected preference. */
   const fetchCurrencies = useCallback(async (signal) => {
     try {
       setCurrencyLoading(true);
@@ -105,9 +88,7 @@ const Dashboard = () => {
     }
   }, []);
 
-  /* -----------------------------------------------------------
-   * Fetch Dashboard Summary
-   * --------------------------------------------------------- */
+  /** Load invoice KPI summary cards and invoice tables for the selected currency. */
   const loadDashboard = useCallback(async (currencyCode, signal) => {
     try {
       setLoading(true);
@@ -165,9 +146,6 @@ const Dashboard = () => {
     }
   }, [authUuid]);
 
-  /* -----------------------------------------------------------
-   * Initial Load
-   * --------------------------------------------------------- */
   useEffect(() => {
     const controller = new AbortController();
     fetchCurrencies(controller.signal);
@@ -184,13 +162,9 @@ const Dashboard = () => {
     return () => controller.abort();
   }, [selectedCurrency, loadDashboard]);
 
-
-
-  /* -----------------------------------------------------------
- * Invoice Percentage Calculations
- * --------------------------------------------------------- */
   const totalInvoices = stats.totalInvoices || 0;
 
+  // Guard division by zero when totalInvoices is 0
   const percent = (value) => totalInvoices ? Math.round((value / totalInvoices) * 100) : 0;
 
   const paidPercent = percent(stats.paidInvoices);
@@ -253,9 +227,6 @@ const Dashboard = () => {
     },
   ];
 
-  /* -----------------------------------------------------------
-   * Skeleton Loader
-   * --------------------------------------------------------- */
   if (loading) {
     return (
       <LayoutWrapper>
@@ -266,14 +237,8 @@ const Dashboard = () => {
     );
   }
 
-  /* -----------------------------------------------------------
-   * Render UI (UNCHANGED)
-   * --------------------------------------------------------- */
   return (
     <LayoutWrapper>
-      {/* ======================================================
-      PAGE HEADER
-  ====================================================== */}
       <div className="row">
         <div className="col-12">
           <div className="page-title-box d-flex align-items-center justify-content-between">
@@ -318,11 +283,9 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* ======================================================
-      DASHBOARD CONTENT
-  ====================================================== */}
+      {/* Dashboard Content */}
       <div className="mt-0">
-        {/* ================= KPI CARDS ================= */}
+        {/* KPI Summary Cards */}
         <Row className="g-3">
           {invoiceStatusCards.map(
             ({ key, title, amount, count, percent, color, icon, label }) => (

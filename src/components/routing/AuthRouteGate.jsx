@@ -6,6 +6,10 @@ import Loader from "@/src/components/Loader";
 import { PrivateRoute } from "@/src/components/PrivateRoute";
 import { PublicRoute } from "@/src/components/PublicRoute";
 
+/**
+ * Client-side route gate for `"private"` (authenticated) or `"public"` (guest-only) pages.
+ * Renders a loader until Redux finishes reading `localStorage` auth state.
+ */
 export default function AuthRouteGate({
   children,
   scope = "admin",

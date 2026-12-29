@@ -1,22 +1,12 @@
-/**
- * Dashboard Page
- * -------------------------------------------------
- */
-
+/** Admin landing dashboard view. */
 "use client";
 
 import React from "react";
 import LayoutWrapper from "../components/LayoutWrapper";
 
-
-
 const Dashboard = () => {
-
   return (
     <LayoutWrapper>
-      {/* ======================================================
-      PAGE HEADER
-  ====================================================== */}
       <div className="row">
         <div className="col-12">
           <div className="page-title-box d-flex align-items-center justify-content-between">

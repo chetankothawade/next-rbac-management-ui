@@ -3,6 +3,7 @@
 import { useCallback, useEffect } from "react";
 import { closeMobileSidebar } from "../lib/layoutAttributes";
 
+/** Close the off-canvas mobile sidebar when clicking outside or navigating between routes. */
 export default function useSidebarDismiss(pathname) {
   const handleOutsideClick = useCallback((event) => {
     const sidebar = document.querySelector(".app-menu");

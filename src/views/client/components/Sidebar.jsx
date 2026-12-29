@@ -17,9 +17,6 @@ import { Collapse, Container, Nav } from "react-bootstrap";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-/* ===============================
-   Static Sidebar Data (JSON)
-================================ */
 const MENU_LIST = [
   {
     id: 1,
@@ -30,16 +27,10 @@ const MENU_LIST = [
   },
 ];
 
-/* ===============================
-   Helpers
-================================ */
 import { closeMobileSidebar } from "../../../lib/layoutAttributes";
 
 const closeSidebarOnMobile = () => closeMobileSidebar(true);
 
-/* ===============================
-   Icon Factory
-================================ */
 const iconMap = {
   Home,
   Users,
@@ -57,9 +48,7 @@ const renderIcon = (iconName) => {
   return <IconComponent size={20} className="icon-dual" />;
 };
 
-/* ===============================
-   Menu Components
-================================ */
+/** Render leaf and collapsible client navigation items. */
 const SimpleMenuItem = ({ mod, pathname }) => (
   <li className="nav-item">
     <Link
@@ -112,9 +101,7 @@ const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, pathname }) => (
   </li>
 );
 
-/* ===============================
-   Main Sidebar
-================================ */
+/** Client portal sidebar navigation backed by `MENU_LIST`. */
 const Sidebar = () => {
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState(null);

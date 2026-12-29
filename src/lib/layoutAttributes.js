@@ -1,6 +1,7 @@
 export const DEFAULT_LAYOUT_MODE = "light";
 export const MOBILE_SIDEBAR_BREAKPOINT = 1025;
 
+/** Default `<html>` attributes required by the Velzon CSS theme on SSR & client mount. */
 export const DEFAULT_LAYOUT_ATTRIBUTES = {
   "data-layout": "vertical",
   "data-topbar": "light",
@@ -11,10 +12,12 @@ export const DEFAULT_LAYOUT_ATTRIBUTES = {
   "data-layout-mode": DEFAULT_LAYOUT_MODE,
 };
 
+/** Clamp stored/requested layout mode values to `"light"` or `"dark"`. */
 export function resolveLayoutMode(mode) {
   return mode === "dark" ? "dark" : DEFAULT_LAYOUT_MODE;
 }
 
+/** Read the persisted theme mode from `sessionStorage`, falling back to light mode on SSR. */
 export function readStoredLayoutMode() {
   if (typeof window === "undefined") {
     return DEFAULT_LAYOUT_MODE;
@@ -23,6 +26,7 @@ export function readStoredLayoutMode() {
   return resolveLayoutMode(sessionStorage.getItem("data-layout-mode"));
 }
 
+/** Synchronize Velzon theme data-attributes onto `document.documentElement`. */
 export function applyLayoutAttributes(overrides = {}) {
   if (typeof document === "undefined") {
     return;
@@ -38,6 +42,7 @@ export function applyLayoutAttributes(overrides = {}) {
   });
 }
 
+/** Close the off-canvas mobile sidebar below `MOBILE_SIDEBAR_BREAKPOINT`. */
 export function closeMobileSidebar(resetSize = false) {
   if (typeof window === "undefined" || typeof document === "undefined") {
     return;
@@ -51,6 +56,7 @@ export function closeMobileSidebar(resetSize = false) {
   }
 }
 
+/** Toggle sidebar collapsed/expanded or mobile drawer state across Velzon viewport breakpoints. */
 export function toggleSidebarMenu() {
   if (typeof document === "undefined") {
     return;

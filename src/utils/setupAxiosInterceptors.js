@@ -14,6 +14,7 @@ const showToastOnce = (message) => {
   }
 };
 
+/** Determine whether an API request targets the client portal (`client/*`) or current client route. */
 const isClientContext = (requestUrl = "") => {
   const normalizedUrl = String(requestUrl).replace(/^\/+/, "");
   if (normalizedUrl.startsWith("client/")) {
@@ -27,6 +28,11 @@ const isClientContext = (requestUrl = "") => {
   return false;
 };
 
+/**
+ * Register global Axios request/response interceptors once per browser session
+ * to inject portal-scoped Bearer tokens and handle 401/403/5xx responses.
+ * @param {import("@reduxjs/toolkit").Store} store
+ */
 export const setupAxiosInterceptors = (store) => {
   if (interceptorsConfigured) {
     return;
@@ -34,7 +40,6 @@ export const setupAxiosInterceptors = (store) => {
 
   interceptorsConfigured = true;
 
-  // REQUEST
   http.interceptors.request.use(
     (config) => {
       const state = store.getState();
@@ -53,10 +58,10 @@ export const setupAxiosInterceptors = (store) => {
     (error) => Promise.reject(error)
   );
 
-  // RESPONSE
   http.interceptors.response.use(
     (response) => response,
     (error) => {
+      // Ignore intentional request cancellations (e.g., AbortController on unmount)
       if (
         axios.isCancel(error) ||
         error?.code === "ERR_CANCELED" ||
@@ -72,6 +77,7 @@ export const setupAxiosInterceptors = (store) => {
         if (status === 401) {
           showToastOnce(data?.message || "Unauthorized. Please login again.");
 
+          // Avoid redirect loops when invalid credentials trigger 401 on auth forms
           const isAuthAttempt =
             reqUrl === "login" ||
             reqUrl === "client/login" ||

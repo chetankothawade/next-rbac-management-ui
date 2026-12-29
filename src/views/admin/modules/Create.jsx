@@ -14,6 +14,7 @@ import { Row, Col, Card, Form, Button, Spinner, Collapse } from "react-bootstrap
 import iconNames from "../../../utils/reactFeatherIcons.json";
 import { moduleRoutePattern } from "../../../utils/validation";
 
+/** Form view for creating top-level modules or sub-modules when `parentId` is provided via query params. */
 const ModuleCreate = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -48,7 +49,7 @@ const ModuleCreate = () => {
     return <IconComponent size={16} />;
   };
 
-  // Fetch modules for parent dropdown
+  /** Load top-level modules to populate the parent module selector. */
   useEffect(() => {
     const controller = new AbortController();
 
@@ -75,7 +76,7 @@ const ModuleCreate = () => {
     }
   }, [parentIdFromUrl, setValue]);
 
-  // Submit Handler
+  /** Normalize parent_id and icon based on sub-module selection before submitting. */
   const saveModule = async (formData) => {
     try {
       const payload = {

@@ -1,4 +1,3 @@
-// components/CustomEditor.jsx
 import React from "react";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
@@ -12,13 +11,14 @@ const ALLOWED_IMAGE_TYPES = new Set([
 ]);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 
+/** Reject unexpected or potentially dangerous schemes (e.g., `javascript:`, `data:`) in uploaded media URLs. */
 const isSafeMediaUrl = (url) =>
   typeof url === "string" &&
   (url.startsWith("https://") ||
     url.startsWith("http://") ||
     (url.startsWith("/") && !url.startsWith("//")));
 
-// Custom upload adapter
+/** CKEditor file repository adapter enforcing MIME type/size limits and safe URL checks. */
 class UploadAdapter {
   constructor(loader) {
     this.loader = loader;
@@ -75,6 +75,7 @@ function CustomUploadPlugin(editor) {
   };
 }
 
+/** Rich-text editor wrapper wired with server image upload validation. */
 const CustomEditor = ({ value, onChange }) => {
   return (
     <CKEditor

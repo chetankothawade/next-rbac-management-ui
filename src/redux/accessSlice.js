@@ -5,6 +5,10 @@ import { logout } from "./authSlice";
 const getAuthToken = (state) =>
   state.auth?.admin?.token || state.auth?.user?.token || null;
 
+/**
+ * Fetch module permissions and role-allowed modules for a given user UUID.
+ * @param {string} userUuid
+ */
 export const fetchAccess = createAsyncThunk(
   "access/fetchAccess",
   async (userUuid, { getState, rejectWithValue }) => {
@@ -35,8 +39,8 @@ export const fetchAccess = createAsyncThunk(
 const accessSlice = createSlice({
   name: "access",
   initialState: {
-    list: {},          // permissions
-    roleModules: [],   // ✅ role-based modules
+    list: {},
+    roleModules: [],
     loading: false,
     loaded: false,
     error: null,
@@ -75,6 +79,7 @@ const accessSlice = createSlice({
   },
 });
 
+/** Memoized selector returning module permissions keyed by lowercase module name. */
 export const selectNormalizedAccess = createSelector(
   [(state) => state.access.list],
   (accessList) => {

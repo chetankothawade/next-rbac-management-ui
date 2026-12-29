@@ -24,16 +24,15 @@ import LayoutWrapper from "../components/LayoutWrapper";
 import Pagination from "../../../components/Pagination";
 import { SkeletonLayout, SkeletonTable } from "../../../components/skeleton";
 
-// Services
 import userService from "../../../services/userService";
 
-// Hooks
 import usePagination from "../../../hooks/usePagination";
 import useQueryParams from "../../../hooks/useQueryParams";
 import useSearchTable from "../../../hooks/useSearchTable";
 import useSortableTable from "../../../hooks/useSortableTable";
 import useAccess from "../../../hooks/useAccess";
 
+/** Admin user directory supporting search, sorting, pagination, and status/CRUD actions. */
 const List = () => {
   const { t } = useTranslation();
 
@@ -43,7 +42,6 @@ const List = () => {
   const router = useRouter();
   const [searchParams, setSearchParams] = useQueryParams();
 
-  /* ----------------- Local State ----------------- */
   const [loading, setLoading] = useState(false);
   const [users, setUsers] = useState([]);
   const [pagination, setPagination] = useState({
@@ -63,28 +61,23 @@ const List = () => {
     };
   }, []);
 
-  /* ----------------- URL Default Params ----------------- */
   const initialPage = Number(searchParams.get("page")) || 1;
   const initialSearch = searchParams.get("search") || "";
   const initialSortedField = searchParams.get("sortedField") || "id";
   const initialSortedBy = searchParams.get("sortedBy") || "desc";
 
-  /* ----------------- Custom Hooks ----------------- */
   const { page, setPage, handlePageClick } = usePagination(initialPage);
   const { search, setSearch, debouncedSearch } = useSearchTable(1000, initialSearch);
   const { sortedField, sortedBy, handleSortByColumn, renderSortingIcon } =
     useSortableTable(initialSortedField, initialSortedBy, setPage);
 
-  /* ----------------- Permissions ----------------- */
   const canCreate = useAccess("users", "create");
   const canEdit = useAccess("users", "edit");
   const canDelete = useAccess("users", "delete");
   const canApprove = useAccess("users", "status");
   const canView = useAccess("users", "view");
 
-  /* ---------------------------------------------------------
-     FETCH USERS
-     --------------------------------------------------------- */
+  /** Fetch paginated user records with current search and sort state. */
   const fetchUsers = useCallback(async (signal) => {
     setLoading(true);
 
@@ -131,7 +124,7 @@ const List = () => {
     return () => controller.abort();
   }, [fetchUsers]);
 
-  /* ----------------- Sync URL with parameters ----------------- */
+  // Sync URL query params after initial mount so back-navigation restores filter state
   useEffect(() => {
     if (!hasMountedSyncRef.current) {
       hasMountedSyncRef.current = true;
@@ -152,9 +145,7 @@ const List = () => {
     }
   }, [page, debouncedSearch, sortedField, sortedBy, setSearchParams]);
 
-  /* ---------------------------------------------------------
-     DELETE USER
-     --------------------------------------------------------- */
+  /** Confirm and delete a user record, then refresh the current table page. */
   const deleteUser = useCallback(
     async (uuid) => {
       const confirm = await Swal.fire({
@@ -190,9 +181,7 @@ const List = () => {
     [fetchUsers, t]
   );
 
-  /* ---------------------------------------------------------
-     TOGGLE USER STATUS
-     --------------------------------------------------------- */
+  /** Confirm and toggle a user's active/inactive status, then refresh the table. */
   const toggleUserStatus = useCallback(
     async (uuid, status) => {
       const next = status === "active" ? "inactive" : "active";
@@ -230,9 +219,6 @@ const List = () => {
     [fetchUsers, t]
   );
 
-  /* =========================================================
-     RENDER UI
-     ========================================================= */
   return (
     <LayoutWrapper>
       {loading ? (

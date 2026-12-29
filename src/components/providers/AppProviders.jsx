@@ -9,8 +9,10 @@ import { initAuth } from "@/src/redux/authSlice";
 import { setupAxiosInterceptors } from "@/src/utils/setupAxiosInterceptors";
 import "@/src/i18n";
 
+// Module-level guard avoids re-registering interceptors across React 19 Strict Mode double-mounts.
 let initialized = false;
 
+/** Client-side initializer that hydrates persisted auth and attaches Axios interceptors once. */
 function Bootstrapper() {
   useEffect(() => {
     if (initialized) {

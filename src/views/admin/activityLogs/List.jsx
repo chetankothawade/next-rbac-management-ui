@@ -16,7 +16,6 @@ import LayoutWrapper from "../components/LayoutWrapper";
 import Pagination from "../../../components/Pagination";
 import { SkeletonLayout, SkeletonTableList } from "../../../components/skeleton";
 
-// Hooks
 import usePagination from "../../../hooks/usePagination";
 import useQueryParams from "../../../hooks/useQueryParams";
 import useSearchTable from "../../../hooks/useSearchTable";
@@ -25,11 +24,11 @@ import useAccess from "../../../hooks/useAccess";
 
 import { formatDateTimeDDMMYYYY_12H, formatString } from "../../../utils/formatters";
 
-// Service
 import activityLogService from "../../../services/activityLogService";
 
 const DEFAULT_PER_PAGE = 10;
 
+/** Audit activity log table displaying searchable, sortable system events and attribute diffs. */
 const ActivityLogList = () => {
     const [searchParams, setSearchParams] = useQueryParams();
 
@@ -43,24 +42,19 @@ const ActivityLogList = () => {
     });
     const hasMountedSyncRef = useRef(false);
 
-    /** URL defaults **/
     const initialPage = Number(searchParams.get("page")) || 1;
     const initialSearch = searchParams.get("search") || "";
     const initialSortedField = searchParams.get("sortedField") || "id";
     const initialSortedBy = searchParams.get("sortedBy") || "desc";
 
-    /** Hooks **/
     const { page, setPage, handlePageClick } = usePagination(initialPage);
     const { search, setSearch, debouncedSearch } = useSearchTable(1000, initialSearch);
     const { sortedField, sortedBy, handleSortByColumn, renderSortingIcon } =
         useSortableTable(initialSortedField, initialSortedBy, setPage);
 
-    /** Permissions **/
     const canView = useAccess("Activity Logs", "view");
 
-    /* ---------------------------------------------------------
-       FETCH ACTIVITY LOGS (via service)
-    --------------------------------------------------------- */
+    /** Fetch paginated audit activity log entries. */
     const fetchActivityLogs = useCallback(async (signal) => {
         setLoading(true);
 
@@ -106,7 +100,7 @@ const ActivityLogList = () => {
         return () => controller.abort();
     }, [fetchActivityLogs]);
 
-    /** Sync URL parameters **/
+    // Sync URL query params after initial mount without polluting browser history
     useEffect(() => {
         if (!hasMountedSyncRef.current) {
             hasMountedSyncRef.current = true;
@@ -127,9 +121,6 @@ const ActivityLogList = () => {
         }
     }, [page, debouncedSearch, sortedField, sortedBy, setSearchParams]);
 
-    /* =========================================================
-       RENDER UI
-    ========================================================= */
     return (
         <LayoutWrapper>
             {loading ? (

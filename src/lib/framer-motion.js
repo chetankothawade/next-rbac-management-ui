@@ -34,6 +34,10 @@ function stripMotionProps(props) {
 
 const componentCache = new Map();
 
+/**
+ * Lightweight no-op `motion.*` Proxy shim that strips animation-only props and
+ * caches forwarded DOM wrappers per HTML tag to keep React component identities stable.
+ */
 const motion = new Proxy(
   {},
   {

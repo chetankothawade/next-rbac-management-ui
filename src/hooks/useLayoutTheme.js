@@ -33,6 +33,10 @@ function getServerSnapshot() {
   return DEFAULT_LAYOUT_MODE;
 }
 
+/**
+ * Subscribe to persisted light/dark mode via `useSyncExternalStore` so theme
+ * toggles stay synchronized across `sessionStorage` and component trees.
+ */
 export default function useLayoutTheme() {
   const layoutMode = useSyncExternalStore(
     subscribe,

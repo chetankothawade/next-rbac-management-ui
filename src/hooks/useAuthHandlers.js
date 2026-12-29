@@ -9,6 +9,9 @@ import { isAdminRole } from "../utils/rbac";
 
 const getRoleBasePath = (role) => (isAdminRole(role) ? "" : "/client");
 
+/**
+ * Provide memoized Redux login/logout actions paired with portal-aware redirects.
+ */
 export const useAuthHandlers = () => {
   const dispatch = useDispatch();
   const router = useRouter();

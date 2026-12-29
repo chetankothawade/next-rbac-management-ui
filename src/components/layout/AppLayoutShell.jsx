@@ -4,6 +4,7 @@ import Footer from "./Footer";
 import Loader from "../Loader";
 import RightSidebar from "./RightSidebar";
 
+/** Shared portal layout frame rendering header, sidebar, main content container, footer, and back-to-top button. */
 export default function AppLayoutShell({
   header,
   sidebar,

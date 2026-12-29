@@ -2,10 +2,10 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { isAdminRole } from "../utils/rbac";
 
-/** Select prefix based on role */
+/** Map a user role to its isolated `localStorage` namespace (`admin` or `client`). */
 const prefixForRole = (role) => (isAdminRole(role) ? "admin" : "client");
 
-/** Safe JSON parse */
+/** Parse JSON safely without throwing on corrupted storage entries. */
 const safeParse = (value) => {
   try {
     return JSON.parse(value);
@@ -21,7 +21,10 @@ const EMPTY_AUTH = {
   isAuth: false,
 };
 
-/** Check if a JWT token is expired (opaque non-JWT tokens are treated as non-expired) */
+/**
+ * Validate whether a JWT `exp` claim has elapsed.
+ * Non-JWT opaque tokens and malformed payloads fail open so the API validates them server-side.
+ */
 const isTokenExpired = (token) => {
   if (!token || typeof token !== "string") return true;
   const parts = token.split(".");
@@ -39,7 +42,7 @@ const isTokenExpired = (token) => {
   }
 };
 
-/** Load auth from localStorage */
+/** Hydrate portal session state from `localStorage`, purging expired tokens on read. */
 const getAuthFromStorage = (prefix) => {
   if (typeof window === "undefined") {
     return { ...EMPTY_AUTH };
@@ -62,7 +65,7 @@ const getAuthFromStorage = (prefix) => {
   };
 };
 
-/** Initial State — deterministic on SSR & initial client render to prevent hydration mismatches */
+/** Start unauthenticated on SSR & first client paint to prevent hydration mismatches. */
 const initialState = {
   admin: { ...EMPTY_AUTH },
   user: { ...EMPTY_AUTH },
@@ -74,14 +77,14 @@ const authSlice = createSlice({
   initialState,
 
   reducers: {
-    /** Called when app boots on client to hydrate auth from localStorage */
+    /** Hydrate both admin and client auth slices on the client after mount. */
     initAuth: (state) => {
       state.admin = getAuthFromStorage("admin");
       state.user = getAuthFromStorage("client");
       state.loading = false;
     },
 
-    /** Login successful */
+    /** Persist authenticated session state and token (when updated) to Redux and `localStorage`. */
     loginSuccess: (state, action) => {
       const { user, token, role } = action.payload;
       const prefix = prefixForRole(role);
@@ -107,7 +110,7 @@ const authSlice = createSlice({
       state.loading = false;
     },
 
-    /** Logout */
+    /** Clear portal session state from Redux and `localStorage` (`access` and `modules` reset via extraReducers). */
     logout: (state, action) => {
       const role = action.payload?.role;
       const prefix = prefixForRole(role);

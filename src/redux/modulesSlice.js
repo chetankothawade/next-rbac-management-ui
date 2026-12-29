@@ -5,6 +5,10 @@ import { logout } from "./authSlice";
 const getAuthToken = (state) =>
   state.auth?.admin?.token || state.auth?.user?.token || null;
 
+/**
+ * Fetch the authenticated user's authorized sidebar menu hierarchy.
+ * Reads token directly from Redux so bootstrap calls remain self-contained.
+ */
 export const fetchModules = createAsyncThunk(
   "modules/fetchModules",
   async (_, { getState, rejectWithValue }) => {

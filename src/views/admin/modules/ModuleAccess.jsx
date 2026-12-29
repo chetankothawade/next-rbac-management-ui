@@ -35,9 +35,7 @@ const ModuleAccess = () => {
     };
   }, []);
 
-  /* -------------------------------------------------------------------------- */
-  /*              Fetch Modules + Permissions For Selected User                 */
-  /* -------------------------------------------------------------------------- */
+  /** Fetch all modules and current permission IDs assigned to the selected user. */
   const fetchModules = useCallback(async (userUuid, externalSignal) => {
     modulesAbortRef.current?.abort();
     const controller = externalSignal ? null : new AbortController();
@@ -67,9 +65,7 @@ const ModuleAccess = () => {
     }
   }, []);
 
-  /* -------------------------------------------------------------------------- */
-  /*                               Fetch Users List                             */
-  /* -------------------------------------------------------------------------- */
+  // Pre-load selectable users and auto-select the target user when navigated via `/module/permission/[uuid]`
   useEffect(() => {
     const controller = new AbortController();
 
@@ -119,6 +115,7 @@ const ModuleAccess = () => {
   };
 
 
+  /** Optimistically toggle a user's module permission and revert if the API request fails. */
   const handlePermissionToggle = async (modulePermissionId, isChecked) => {
     if (!selectedUser) {
       toast.error("Please select a user first.");

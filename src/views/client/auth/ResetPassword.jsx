@@ -40,7 +40,7 @@ const ClientResetPassword = () => {
     const passwordValue = useWatch({ control, name: "password" });
 
 
-    /** Pre-fill email + token and scrub from URL query string */
+    /** Pre-fill email + token and scrub sensitive reset token from URL query string. */
     useEffect(() => {
         if (token) setValue("token", token);
         if (email) setValue("email", email);
@@ -50,11 +50,10 @@ const ClientResetPassword = () => {
         }
     }, [token, email, setValue, router]);
 
-    /** Submit new password (ADMIN style API) */
+    /** Submit the client portal password reset payload and route to client login on success. */
     const onSubmit = async (data) => {
         clearErrors();
         try {
-            // ADMIN resets use POST "reset-password"
             const response = await authService.clientResetPassword(data);
 
             if (response?.data?.status) {

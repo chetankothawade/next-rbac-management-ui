@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import authService from "../../../services/authService";
 import { motion } from "../../../lib/framer-motion";
@@ -20,8 +21,8 @@ import {
 } from "react-bootstrap";
 
 const ClientResetPassword = () => {
-    const [searchParams] = useSearchParams();
-    const navigate = useNavigate();
+    const searchParams = useSearchParams();
+    const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
     const token = searchParams.get("token") || "";
     const email = searchParams.get("email") || "";
@@ -45,9 +46,9 @@ const ClientResetPassword = () => {
         if (email) setValue("email", email);
 
         if (token || email) {
-            navigate("/client/reset-password", { replace: true });
+            router.replace("/client/reset-password");
         }
-    }, [token, email, setValue, navigate]);
+    }, [token, email, setValue, router]);
 
     /** Submit new password (ADMIN style API) */
     const onSubmit = async (data) => {
@@ -58,7 +59,7 @@ const ClientResetPassword = () => {
 
             if (response?.data?.status) {
                 toast.success(response?.data?.message);
-                navigate("/client/login");
+                router.push("/client/login");
             }
         } catch (error) {
             if (error.response?.status === 422 && error.response.data.errors) {
@@ -209,7 +210,7 @@ const ClientResetPassword = () => {
                                         <p className="mb-0 text-muted">
                                             Wait! I remember my password?
                                             <Link
-                                                to="/client/login"
+                                                href="/client/login"
                                                 className="fw-semibold text-primary text-decoration-underline ms-1"
                                             >
                                                 Login here

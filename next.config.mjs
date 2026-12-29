@@ -53,6 +53,9 @@ const securityHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: path.resolve(process.cwd()),
+  experimental: {
+    optimizePackageImports: ["react-bootstrap", "react-feather"],
+  },
   async headers() {
     return [
       {
@@ -60,14 +63,6 @@ const nextConfig = {
         headers: securityHeaders,
       },
     ];
-  },
-  webpack(config) {
-    config.resolve.alias["react-router-dom"] = path.resolve(
-      process.cwd(),
-      "src/lib/react-router-dom.jsx"
-    );
-
-    return config;
   },
 };
 

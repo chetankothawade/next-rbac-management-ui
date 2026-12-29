@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { motion } from "../../../lib/framer-motion";
@@ -239,7 +239,7 @@ const Login = () => {
                         <Form.Group className="mb-3">
                           <div className="d-flex justify-content-between">
                             <Form.Label>Password</Form.Label>
-                            <Link to="/forgot-password" style={{ color: "#00AEEF" }}>
+                            <Link href="/forgot-password" style={{ color: "#00AEEF" }}>
                               Forgot?
                             </Link>
                           </div>
@@ -329,7 +329,7 @@ const Login = () => {
                   {/* FOOTER */}
                   <div className="text-center mt-4">
                     Don’t have an account?{" "}
-                    <Link to="/register" style={{ color: "#00AEEF" }}>
+                    <Link href="/register" style={{ color: "#00AEEF" }}>
                       Signup
                     </Link>
                   </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { Link, useSearchParams, useNavigate, useParams } from "react-router-dom";
+import Link from "next/link";
+import { useRouter, useParams } from "next/navigation";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import {
@@ -18,6 +19,7 @@ import moduleService from "../../../services/moduleService";
 
 // Hooks
 import usePagination from "../../../hooks/usePagination";
+import useQueryParams from "../../../hooks/useQueryParams";
 import useSearchTable from "../../../hooks/useSearchTable";
 import useSortableTable from "../../../hooks/useSortableTable";
 import useAccess from "../../../hooks/useAccess";
@@ -25,8 +27,8 @@ import useAccess from "../../../hooks/useAccess";
 const ModuleList = () => {
 
     const { uuid: parentId } = useParams(); // parent module id for sub-modules
-    const navigate = useNavigate();
-    const [searchParams, setSearchParams] = useSearchParams();
+    const router = useRouter();
+    const [searchParams, setSearchParams] = useQueryParams();
 
     /* ----------------- Local State ----------------- */
     const [loading, setLoading] = useState(false);
@@ -224,14 +226,14 @@ const ModuleList = () => {
                     <Row>
                         <Col>
                             <div className="page-title-box d-flex align-items-center justify-content-between">
-                                <h4 className="mb-0">
+                                <h1 className="mb-0">
                                     {parentId ? "Sub Modules" : "Modules"}
-                                </h4>
+                                </h1>
 
                                 <div className="page-title-right">
                                     <ol className="breadcrumb m-0">
                                         <li className="breadcrumb-item">
-                                            <Link to="/dashboard">Dashboard</Link>
+                                            <Link href="/dashboard">Dashboard</Link>
                                         </li>
                                         <li className="breadcrumb-item active">
                                             {parentId ? "Sub Modules" : "Modules"}
@@ -248,7 +250,7 @@ const ModuleList = () => {
                             <Card className="shadow-sm">
                                 <Card.Header className="border-0">
                                     <Row className="g-4 align-items-center">
-                                        <Col sm={4} md={3}>
+                                        <Col sm={6} md={4} lg={3}>
                                             <div className="search-box">
                                                 <Form.Control
                                                     value={search}
@@ -257,8 +259,9 @@ const ModuleList = () => {
                                                         setPage(1);
                                                     }}
                                                     placeholder="Search..."
+                                                    aria-label="Search modules"
                                                 />
-                                                <i className="ri-search-line  search-icon" />
+                                                <i className="ri-search-line search-icon" aria-hidden="true" />
                                             </div>
                                         </Col>
 
@@ -266,14 +269,14 @@ const ModuleList = () => {
 
                                             {canCreate && (
                                                 <Link
-                                                    to={
+                                                    href={
                                                         parentId
                                                             ? `/module/create?parentId=${parentId}`
                                                             : "/module/create"
                                                     }
                                                     className="btn btn-soft-success"
                                                 >
-                                                    <i className="ri-add-line me-1 align-bottom" />
+                                                    <i className="ri-add-line me-1 align-bottom" aria-hidden="true" />
                                                     {parentId ? "Add Sub Module" : "Add Module"}
                                                 </Link>
                                             )}
@@ -281,9 +284,9 @@ const ModuleList = () => {
                                             {parentId && (
                                                 <Button
                                                     variant="secondary"
-                                                    onClick={() => navigate("/module")}
+                                                    onClick={() => router.push("/module")}
                                                 >
-                                                    <i className="ri-arrow-go-back-line me-1" />
+                                                    <i className="ri-arrow-go-back-line me-1" aria-hidden="true" />
                                                     Back
                                                 </Button>
                                             )}
@@ -308,9 +311,22 @@ const ModuleList = () => {
                                                         <th
                                                             key={col.field}
                                                             className="sort"
-                                                            onClick={() => handleSortByColumn(col.field)}
+                                                            aria-sort={
+                                                                sortedField === col.field
+                                                                    ? sortedBy === "asc"
+                                                                        ? "ascending"
+                                                                        : "descending"
+                                                                    : "none"
+                                                            }
                                                         >
-                                                            {col.label} {renderSortingIcon(col.field)}
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-link p-0 text-reset fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
+                                                                onClick={() => handleSortByColumn(col.field)}
+                                                            >
+                                                                <span>{col.label}</span>
+                                                                {renderSortingIcon(col.field)}
+                                                            </button>
                                                         </th>
                                                     ))}
 
@@ -367,9 +383,11 @@ const ModuleList = () => {
                                                                             <Button
                                                                                 size="sm"
                                                                                 variant={m.status === "active" ? "soft-success" : "soft-secondary"}
+                                                                                aria-label={m.status === "active" ? "Deactivate Module" : "Activate Module"}
                                                                                 onClick={() => toggleStatus(m.uuid, m.status)}
                                                                             >
                                                                                 <i
+                                                                                    aria-hidden="true"
                                                                                     className={
                                                                                         m.status === "active"
                                                                                             ? "ri-checkbox-circle-line"
@@ -386,9 +404,10 @@ const ModuleList = () => {
                                                                             <Button
                                                                                 size="sm"
                                                                                 className="btn-soft-info"
-                                                                                onClick={() => navigate(`/module/view/${m.uuid}?page=${page}`)}
+                                                                                aria-label="View Module"
+                                                                                onClick={() => router.push(`/module/view/${m.uuid}?page=${page}`)}
                                                                             >
-                                                                                <i className="ri-eye-fill" />
+                                                                                <i className="ri-eye-fill" aria-hidden="true" />
                                                                             </Button>
                                                                         </OverlayTrigger>
                                                                     )}
@@ -399,15 +418,16 @@ const ModuleList = () => {
                                                                             <Button
                                                                                 size="sm"
                                                                                 className="btn-soft-warning"
+                                                                                aria-label="Edit Module"
                                                                                 onClick={() =>
-                                                                                    navigate(
+                                                                                    router.push(
                                                                                         parentId
                                                                                             ? `/module/edit/${m.uuid}?page=${page}&parentId=${parentId}`
                                                                                             : `/module/edit/${m.uuid}?page=${page}`
                                                                                     )
                                                                                 }
                                                                             >
-                                                                                <i className="ri-pencil-fill" />
+                                                                                <i className="ri-pencil-fill" aria-hidden="true" />
                                                                             </Button>
                                                                         </OverlayTrigger>
                                                                     )}
@@ -418,9 +438,10 @@ const ModuleList = () => {
                                                                             <Button
                                                                                 size="sm"
                                                                                 className="btn-soft-danger"
+                                                                                aria-label="Delete Module"
                                                                                 onClick={() => deleteModule(m.uuid)}
                                                                             >
-                                                                                <i className="ri-delete-bin-fill" />
+                                                                                <i className="ri-delete-bin-fill" aria-hidden="true" />
                                                                             </Button>
                                                                         </OverlayTrigger>
                                                                     )}
@@ -431,9 +452,10 @@ const ModuleList = () => {
                                                                             <Button
                                                                                 size="sm"
                                                                                 className="btn-soft-primary"
-                                                                                onClick={() => navigate(`/module/${m.id}`)}
+                                                                                aria-label="View Sub-Modules"
+                                                                                onClick={() => router.push(`/module/${m.id}`)}
                                                                             >
-                                                                                <i className="ri-file-list-2-line" />
+                                                                                <i className="ri-file-list-2-line" aria-hidden="true" />
                                                                             </Button>
                                                                         </OverlayTrigger>
                                                                     )}

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
@@ -28,6 +29,7 @@ import userService from "../../../services/userService";
 
 // Hooks
 import usePagination from "../../../hooks/usePagination";
+import useQueryParams from "../../../hooks/useQueryParams";
 import useSearchTable from "../../../hooks/useSearchTable";
 import useSortableTable from "../../../hooks/useSortableTable";
 import useAccess from "../../../hooks/useAccess";
@@ -38,8 +40,8 @@ const List = () => {
   const adminAuth = useSelector((state) => state.auth.admin);
   const userRole = adminAuth?.user?.role || "admin";
 
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const router = useRouter();
+  const [searchParams, setSearchParams] = useQueryParams();
 
   /* ----------------- Local State ----------------- */
   const [loading, setLoading] = useState(false);
@@ -243,11 +245,11 @@ const List = () => {
           <Row>
             <Col>
               <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">{t("user.list_title")}</h4>
+                <h1 className="mb-0">{t("user.list_title")}</h1>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/dashboard">
+                      <Link href="/dashboard">
                         {t("breadcrumb.dashboard")}
                       </Link>
                     </li>
@@ -266,7 +268,7 @@ const List = () => {
               <Card className="shadow-sm">
                 <Card.Header className="border-0">
                   <Row className="g-4 align-items-center">
-                    <Col sm={4} md={3}>
+                    <Col sm={6} md={4} lg={3}>
                       <div className="search-box">
                         <Form.Control
                           value={search}
@@ -275,18 +277,19 @@ const List = () => {
                             setPage(1);
                           }}
                           placeholder={t("placeholder.search")}
+                          aria-label={t("placeholder.search")}
                         />
-                        <i className="ri-search-line  search-icon" />
+                        <i className="ri-search-line search-icon" aria-hidden="true" />
                       </div>
                     </Col>
 
                     <Col sm="auto" className="ms-auto d-flex justify-content-end gap-2">
                       {canCreate && (
                         <Link
-                          to="/user/create"
+                          href="/user/create"
                           className="btn btn-soft-success"
                         >
-                          <i className="ri-add-line me-1 align-bottom" />
+                          <i className="ri-add-line me-1 align-bottom" aria-hidden="true" />
                           {t("button.add_user")}
                         </Link>
                       )}
@@ -312,10 +315,23 @@ const List = () => {
                             <th
                               key={col.field}
                               className="sort"
-                              style={{ cursor: "pointer", width: col.width }}
-                              onClick={() => handleSortByColumn(col.field)}
+                              style={{ width: col.width }}
+                              aria-sort={
+                                sortedField === col.field
+                                  ? sortedBy === "asc"
+                                    ? "ascending"
+                                    : "descending"
+                                  : "none"
+                              }
                             >
-                              {col.label} {renderSortingIcon(col.field)}
+                              <button
+                                type="button"
+                                className="btn btn-link p-0 text-reset fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
+                                onClick={() => handleSortByColumn(col.field)}
+                              >
+                                <span>{col.label}</span>
+                                {renderSortingIcon(col.field)}
+                              </button>
                             </th>
                           ))}
 
@@ -383,11 +399,17 @@ const List = () => {
                                             ? "soft-success"
                                             : "soft-secondary"
                                         }
+                                        aria-label={
+                                          u.status === "active"
+                                            ? t("tooltip.deactivate")
+                                            : t("tooltip.activate")
+                                        }
                                         onClick={() =>
                                           toggleUserStatus(u.uuid, u.status)
                                         }
                                       >
                                         <i
+                                          aria-hidden="true"
                                           className={
                                             u.status === "active"
                                               ? "ri-checkbox-circle-line"
@@ -410,13 +432,14 @@ const List = () => {
                                         size="sm"
                                         variant="info"
                                         className="btn-soft-info"
+                                        aria-label={t("tooltip.view")}
                                         onClick={() =>
-                                          navigate(
+                                          router.push(
                                             `/user/view/${u.uuid}?page=${page}`
                                           )
                                         }
                                       >
-                                        <i className="ri-eye-fill" />
+                                        <i className="ri-eye-fill" aria-hidden="true" />
                                       </Button>
                                     </OverlayTrigger>
                                   )}
@@ -433,13 +456,14 @@ const List = () => {
                                         size="sm"
                                         variant="warning"
                                         className="btn-soft-warning"
+                                        aria-label={t("tooltip.edit")}
                                         onClick={() =>
-                                          navigate(
+                                          router.push(
                                             `/user/edit/${u.uuid}?page=${page}`
                                           )
                                         }
                                       >
-                                        <i className="ri-pencil-fill" />
+                                        <i className="ri-pencil-fill" aria-hidden="true" />
                                       </Button>
                                     </OverlayTrigger>
                                   )}
@@ -456,9 +480,10 @@ const List = () => {
                                         size="sm"
                                         variant="danger"
                                         className="btn-soft-danger"
+                                        aria-label={t("tooltip.delete")}
                                         onClick={() => deleteUser(u.uuid)}
                                       >
-                                        <i className="ri-delete-bin-fill" />
+                                        <i className="ri-delete-bin-fill" aria-hidden="true" />
                                       </Button>
                                     </OverlayTrigger>
                                   )}
@@ -477,13 +502,14 @@ const List = () => {
                                           size="sm"
                                           variant="primary"
                                           className="btn-soft-primary"
+                                          aria-label={t("tooltip.module_permission")}
                                           onClick={() =>
-                                            navigate(
+                                            router.push(
                                               `/module/permission/${u.uuid}?page=${page}`
                                             )
                                           }
                                         >
-                                          <i className="ri-settings-2-line" />
+                                          <i className="ri-settings-2-line" aria-hidden="true" />
                                         </Button>
                                       </OverlayTrigger>
                                     )}

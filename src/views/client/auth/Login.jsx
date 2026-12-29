@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { motion } from "../../../lib/framer-motion";
@@ -188,7 +188,7 @@ const ClientLogin = () => {
                         <Form.Label>Password</Form.Label>
 
                         <Link
-                          to="/client/forgot-password"
+                          href="/client/forgot-password"
                           className="small fw-semibold text-primary"
                         >
                           Forgot password?
@@ -250,7 +250,7 @@ const ClientLogin = () => {
                   {/* FOOTER */}
                   <div className="text-center mt-3">
                     Don’t have an account?{" "}
-                    <Link to="/client/register" className="text-primary fw-semibold">
+                    <Link href="/client/register" className="text-primary fw-semibold">
                       Create Account
                     </Link>
                   </div>

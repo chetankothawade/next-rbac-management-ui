@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { loginSuccess, logout } from "../redux/authSlice";
 import { isAdminRole } from "../utils/rbac";
@@ -11,15 +11,15 @@ const getRoleBasePath = (role) => (isAdminRole(role) ? "" : "/client");
 
 export const useAuthHandlers = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleLogin = useCallback(
     (user, token, role) => {
       dispatch(loginSuccess({ user, token, role }));
       const basePath = getRoleBasePath(role);
-      navigate(`${basePath}/dashboard`, { replace: true });
+      router.replace(`${basePath}/dashboard`);
     },
-    [dispatch, navigate]
+    [dispatch, router]
   );
 
   const handleLogout = useCallback(
@@ -27,9 +27,9 @@ export const useAuthHandlers = () => {
       dispatch(logout({ role }));
       toast.success(response?.data?.message || "Logged out successfully");
       const basePath = getRoleBasePath(role);
-      navigate(`${basePath}/login`, { replace: true });
+      router.replace(`${basePath}/login`);
     },
-    [dispatch, navigate]
+    [dispatch, router]
   );
 
   const handleLoginAuth = useCallback(

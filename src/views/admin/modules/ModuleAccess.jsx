@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import Link from "next/link";
+import { useParams, useSearchParams } from "next/navigation";
 import { Row, Col, Card, Form, Table, Button } from "react-bootstrap";
 import toast from "react-hot-toast";
 import Select from 'react-select'
@@ -22,7 +23,7 @@ const ModuleAccess = () => {
   const [loadingModules, setLoadingModules] = useState(false);
 
   const { uuid } = useParams();
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
   const page = searchParams.get("page") || 0;
 
   const [selectedUser, setSelectedUser] = useState("");
@@ -124,6 +125,15 @@ const ModuleAccess = () => {
       return;
     }
 
+    const previousPermissions = userPermissions;
+    setUserPermissions((prev) =>
+      isChecked
+        ? prev.includes(modulePermissionId)
+          ? prev
+          : [...prev, modulePermissionId]
+        : prev.filter((id) => id !== modulePermissionId)
+    );
+
     try {
       const { data } = await permissionService.toggleUserPermission({
         userUuid: selectedUser,
@@ -133,11 +143,12 @@ const ModuleAccess = () => {
 
       if (data?.status) {
         toast.success("Permission updated!");
-        fetchModules(selectedUser);
       } else {
+        setUserPermissions(previousPermissions);
         toast.error("Failed to update permission");
       }
     } catch {
+      setUserPermissions(previousPermissions);
       toast.error("Error updating permission");
     }
   };
@@ -164,11 +175,11 @@ const ModuleAccess = () => {
       <div className="row">
         <div className="col-12">
           <div className="page-title-box d-sm-flex align-items-center justify-content-between">
-            <h4 className="mb-0">Module Access Permissions</h4>
+            <h1 className="mb-0">Module Access Permissions</h1>
             <div className="page-title-right">
               <ol className="breadcrumb m-0">
                 <li className="breadcrumb-item">
-                  <Link to="/dashboard">Dashboard</Link>
+                  <Link href="/dashboard">Dashboard</Link>
                 </li>
                 <li className="breadcrumb-item active">Module Access Permissions</li>
               </ol>
@@ -181,20 +192,24 @@ const ModuleAccess = () => {
         <Col>
           <Card className="shadow-sm">
             <Card.Header>
-              <Col sm={3}>
-                {loadingUsers ? (
-                  <SkeletonDropdown />
-                ) : (
-                  <Select
-                    options={[{ value: "", label: "Select User" }, ...userOptions]}
-                    value={userOptions.find((opt) => opt.value === selectedUser) || null}
-                    onChange={(option) => handleUserChange(option?.value)}
-                    placeholder="Select User"
-                    className="nack-react-select"
-                    classNamePrefix="nack-rs"
-                  />
-                )}
-              </Col>
+              <Row>
+                <Col sm={6} md={4} lg={3}>
+                  {loadingUsers ? (
+                    <SkeletonDropdown />
+                  ) : (
+                    <Select
+                      inputId="module-access-user-select"
+                      aria-label="Select User"
+                      options={[{ value: "", label: "Select User" }, ...userOptions]}
+                      value={userOptions.find((opt) => opt.value === selectedUser) || null}
+                      onChange={(option) => handleUserChange(option?.value)}
+                      placeholder="Select User"
+                      className="nack-react-select"
+                      classNamePrefix="nack-rs"
+                    />
+                  )}
+                </Col>
+              </Row>
             </Card.Header>
 
             <Card.Body>
@@ -204,7 +219,7 @@ const ModuleAccess = () => {
               ) : !selectedUser ? (
                 <div className="text-muted">Please select a user to view permissions.</div>
               ) : (
-                <Table bordered hover className="align-middle text-center">
+                <Table bordered hover responsive className="align-middle text-center">
                   <thead className="table-light">
                     <tr>
                       <th style={{ width: "20%" }}>Module</th>
@@ -237,6 +252,7 @@ const ModuleAccess = () => {
                               <td key={perm.modulePermissionId}>
                                 <Form.Check
                                   type="checkbox"
+                                  aria-label={`${mod.displayName} ${perm.action} permission`}
                                   checked={checked}
                                   onChange={(e) =>
                                     handlePermissionToggle(
@@ -259,7 +275,7 @@ const ModuleAccess = () => {
 
           {page > 0 && (
             <div className="text-end mb-4">
-              <Button as={Link} to={`/user?page=${page}`} variant="secondary">
+              <Button as={Link} href={`/user?page=${page}`} variant="secondary">
                 Back to List
               </Button>
             </div>

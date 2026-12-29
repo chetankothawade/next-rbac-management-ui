@@ -503,7 +503,6 @@ export default function FormField({
             type="button"
             variant="outline-secondary"
             onClick={() => setShowPassword((v) => !v)}
-            tabIndex={-1}
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             <i

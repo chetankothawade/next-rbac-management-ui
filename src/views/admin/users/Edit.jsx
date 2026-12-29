@@ -2,12 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useForm } from "react-hook-form";
-import {
-  Link,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+import Link from "next/link";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
@@ -31,9 +27,9 @@ import {
 
 const Edit = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const router = useRouter();
   const { uuid } = useParams();
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
   const page = searchParams.get("page") || "1";
 
   const { authUuid } = useAuthContext();
@@ -129,7 +125,7 @@ const Edit = () => {
         toast.success(t("toast.user_updated"));
 
         redirectTimerRef.current = setTimeout(() => {
-          navigate(`/user?page=${page}`);
+          router.push(`/user?page=${page}`);
         }, 500);
       }
     } catch (error) {
@@ -158,16 +154,16 @@ const Edit = () => {
           <Row>
             <Col>
               <div className="page-title-box d-sm-flex align-items-center justify-content-between">
-                <h4 className="mb-0">{t("user.edit_title")}</h4>
+                <h1 className="mb-0">{t("user.edit_title")}</h1>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/dashboard">
+                      <Link href="/dashboard">
                         {t("breadcrumb.dashboard")}
                       </Link>
                     </li>
                     <li className="breadcrumb-item">
-                      <Link to={`/user?page=${page}`}>
+                      <Link href={`/user?page=${page}`}>
                         {t("breadcrumb.users")}
                       </Link>
                     </li>
@@ -328,7 +324,7 @@ const Edit = () => {
 
                       <Button
                         as={Link}
-                        to={`/user?page=${page}`}
+                        href={`/user?page=${page}`}
                         variant="secondary"
                       >
                         {t("button.cancel")}

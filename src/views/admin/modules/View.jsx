@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { useParams, useSearchParams, useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 
 import LayoutWrapper from "../components/LayoutWrapper";
@@ -12,9 +13,9 @@ import moduleService from "../../../services/moduleService";
 
 const ViewModule = () => {
   const { uuid } = useParams();
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
   const page = searchParams.get("page") || "1";
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [loading, setLoading] = useState(true);
   const [module, setModule] = useState(null);
@@ -30,7 +31,7 @@ const ViewModule = () => {
         setModule(response.data.data);
       } else {
         toast.error(response?.data?.message || "Module not found");
-        navigate("/module");
+        router.push("/module");
       }
     } catch (error) {
       if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
@@ -41,7 +42,7 @@ const ViewModule = () => {
         setLoading(false);
       }
     }
-  }, [uuid, navigate]);
+  }, [uuid, router]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -63,14 +64,14 @@ const ViewModule = () => {
           <Row className="mb-3">
             <Col>
               <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">View Module</h4>
+                <h1 className="mb-0">View Module</h1>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/dashboard">Dashboard</Link>
+                      <Link href="/dashboard">Dashboard</Link>
                     </li>
                     <li className="breadcrumb-item">
-                      <Link to={`/module?page=${page}`}>Modules</Link>
+                      <Link href={`/module?page=${page}`}>Modules</Link>
                     </li>
                     <li className="breadcrumb-item active">View</li>
                   </ol>
@@ -156,7 +157,7 @@ const ViewModule = () => {
               <div className="text-end mt-3 mb-4">
                 <Button
                   as={Link}
-                  to={
+                  href={
                     module?.parent_id
                       ? `/module/${module.parent_id}`
                       : `/module?page=${page}`

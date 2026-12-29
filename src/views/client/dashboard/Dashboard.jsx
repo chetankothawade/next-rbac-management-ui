@@ -277,7 +277,7 @@ const Dashboard = () => {
       <div className="row">
         <div className="col-12">
           <div className="page-title-box d-flex align-items-center justify-content-between">
-            <h4 className="mb-0">Dashboard</h4>
+            <h1 className="mb-0">Dashboard</h1>
             <div className="page-title-right">
               <div className="d-flex align-items-center gap-2">
                 <Form.Group>

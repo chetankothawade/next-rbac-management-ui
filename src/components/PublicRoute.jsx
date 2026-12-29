@@ -1,6 +1,6 @@
 import React from "react";
-import { Navigate } from "react-router-dom";
+import Redirect from "./routing/Redirect";
 
 export function PublicRoute({ element, isAuthenticated, redirectTo }) {
-  return isAuthenticated ? <Navigate to={redirectTo} replace /> : element;
+  return isAuthenticated ? <Redirect to={redirectTo} replace /> : element;
 }

@@ -1,64 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import NextLink from "next/link";
-import {
-  useParams as useNextParams,
-  usePathname,
-  useRouter,
-  useSearchParams as useNextSearchParams,
-} from "next/navigation";
-import Loader from "../components/Loader";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-export function Link({ to, href, children, ...props }) {
-  const nextHref = href ?? to ?? "#";
-  return (
-    <NextLink href={nextHref} {...props}>
-      {children}
-    </NextLink>
-  );
-}
-
-export function Navigate({ to, replace = false }) {
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!to) {
-      return;
-    }
-
-    if (replace) {
-      router.replace(to);
-      return;
-    }
-
-    router.push(to);
-  }, [router, to, replace]);
-
-  return <Loader />;
-}
-
-export function useNavigate() {
-  const router = useRouter();
-
-  return useCallback(
-    (to, options = {}) => {
-      if (options?.replace) {
-        router.replace(to);
-        return;
-      }
-
-      router.push(to);
-    },
-    [router]
-  );
-}
-
-export function useParams() {
-  return useNextParams();
-}
-
-function appendSearchParams(target, source) {
+function appendQueryParams(target, source) {
   if (!source) {
     return;
   }
@@ -88,10 +33,10 @@ function appendSearchParams(target, source) {
   });
 }
 
-export function useSearchParams() {
+export default function useQueryParams() {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useNextSearchParams();
+  const searchParams = useSearchParams();
   const searchParamsString = searchParams.toString();
   const searchParamsRef = useRef(searchParamsString);
 
@@ -111,7 +56,7 @@ export function useSearchParams() {
         typeof nextInit === "function" ? nextInit(base) : nextInit;
       const nextParams = new URLSearchParams();
 
-      appendSearchParams(nextParams, resolved);
+      appendQueryParams(nextParams, resolved);
 
       const query = nextParams.toString();
       const href = query ? `${pathname}?${query}` : pathname;

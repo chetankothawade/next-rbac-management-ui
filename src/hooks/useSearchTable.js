@@ -1,4 +1,4 @@
-// src/hooks/useSearchTable.jsx
+// src/hooks/useSearchTable.js
 import { useState } from "react";
 import { useDebounce } from "use-debounce";
 

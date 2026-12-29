@@ -1,4 +1,4 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, createSelector } from "@reduxjs/toolkit";
 import permissionService from "../services/permissionService";
 import { logout } from "./authSlice";
 
@@ -74,5 +74,19 @@ const accessSlice = createSlice({
       });
   },
 });
+
+export const selectNormalizedAccess = createSelector(
+  [(state) => state.access.list],
+  (accessList) => {
+    const raw = accessList || {};
+    const normalized = {};
+
+    Object.keys(raw).forEach((key) => {
+      normalized[key.toLowerCase()] = raw[key];
+    });
+
+    return normalized;
+  }
+);
 
 export default accessSlice.reducer;

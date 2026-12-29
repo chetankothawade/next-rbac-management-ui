@@ -14,7 +14,7 @@ import {
   List,
 } from "react-feather";
 import { Collapse, Container, Nav } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /* ===============================
@@ -63,7 +63,7 @@ const renderIcon = (iconName) => {
 const SimpleMenuItem = ({ mod, pathname }) => (
   <li className="nav-item">
     <Link
-      to={mod.url}
+      href={mod.url}
       onClick={closeSidebarOnMobile}
       className={`nav-link menu-link d-flex align-items-center 
         ${pathname.includes(mod.url) ? "active" : ""}`}
@@ -76,27 +76,29 @@ const SimpleMenuItem = ({ mod, pathname }) => (
 
 const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, pathname }) => (
   <li className="nav-item">
-    <Link
-      to="#"
-      className="nav-link menu-link d-flex align-items-center collapsed"
+    <a
+      href="#"
+      className={`nav-link menu-link d-flex align-items-center ${openMenu === mod.id ? "" : "collapsed"}`}
       onClick={(e) => {
         e.preventDefault();
         setOpenMenu(openMenu === mod.id ? null : mod.id);
       }}
-      aria-expanded={openMenu === mod.id}
+      role="button"
+      aria-controls={`submenu-${mod.id}`}
+      aria-expanded={openMenu === mod.id ? "true" : "false"}
     >
       {renderIcon(mod.icon)}
       <span className="ms-2">{mod.name}</span>
-    </Link>
+    </a>
 
     <Collapse in={openMenu === mod.id}>
-      <div className="menu-dropdown">
+      <div id={`submenu-${mod.id}`} className="menu-dropdown">
         <Nav className="nav-sm flex-column">
           {mod.children.map((child) => (
             <Nav.Item key={child.id}>
               <Nav.Link
                 as={Link}
-                to={child.url}
+                href={child.url}
                 onClick={closeSidebarOnMobile}
                 className={pathname === child.url ? "active" : ""}
               >
@@ -121,7 +123,7 @@ const Sidebar = () => {
     <>
       <div className="app-menu navbar-menu">
         <div className="navbar-brand-box">
-          <Link to="/client/dashboard" className="logo" aria-label="NACK Client Dashboard">
+          <Link href="/client/dashboard" className="logo" aria-label="NACK Client Dashboard">
             <span className="logo-sm">
               <img src="/assets/images/logo-sm.png" alt="NACK" height={40} />
             </span>

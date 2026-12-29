@@ -1,4 +1,4 @@
-// src/redux/authSlice.jsx
+// src/redux/authSlice.js
 import { createSlice } from "@reduxjs/toolkit";
 import { isAdminRole } from "../utils/rbac";
 

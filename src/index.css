@@ -1,4 +1,11 @@
 
+/* Preserve Velzon page-title typography when using semantic h1 */
+.page-title-box h1 {
+  font-weight: 700;
+  font-size: 15px !important;
+  text-transform: uppercase;
+}
+
 /* ======================================================
    TABLE SORT ICONS
 ====================================================== */

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import * as FeatherIcons from "react-feather";
 
@@ -14,8 +15,8 @@ import iconNames from "../../../utils/reactFeatherIcons.json";
 import { moduleRoutePattern } from "../../../utils/validation";
 
 const ModuleCreate = () => {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [modules, setModules] = useState([]);
 
   const parentIdFromUrl = Number(searchParams.get("parentId") || 0);
@@ -92,9 +93,9 @@ const ModuleCreate = () => {
         toast.success(response?.data?.message || "Module created successfully");
 
         if (payload.is_sub_module === "Y" && payload.parent_id) {
-          navigate(`/module/${payload.parent_id}`, { replace: true });
+          router.replace(`/module/${payload.parent_id}`);
         } else {
-          navigate("/module", { replace: true });
+          router.replace("/module");
         }
       }
     } catch (error) {
@@ -113,16 +114,16 @@ const ModuleCreate = () => {
       <Row>
             <Col>
               <div className="page-title-box d-flex align-items-center justify-content-between">
-                <h4 className="mb-0">
+                <h1 className="mb-0">
                   {isSubModule === "Y" ? "Create Sub Module" : "Create Module"}
-                </h4>
+                </h1>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/dashboard">Dashboard</Link>
+                      <Link href="/dashboard">Dashboard</Link>
                     </li>
                     <li className="breadcrumb-item">
-                      <Link to="/module">Modules</Link>
+                      <Link href="/module">Modules</Link>
                     </li>
                     <li className="breadcrumb-item active">Create</li>
                   </ol>
@@ -361,7 +362,7 @@ const ModuleCreate = () => {
 
                       <Button
                         as={Link}
-                        to={
+                        href={
                           parentIdFromUrl !== 0
                             ? `/module/${parentIdFromUrl}`
                             : "/module"

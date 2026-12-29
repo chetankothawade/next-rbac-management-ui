@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { motion } from "../../../lib/framer-motion";
@@ -24,7 +25,7 @@ import {
 } from "react-bootstrap";
 
 const Register = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
 
   const {
@@ -55,7 +56,7 @@ const Register = () => {
 
       if (result.data.status) {
         toast.success(result.data.message);
-        navigate("/register-success");
+        router.push("/register-success");
       }
     } catch (error) {
       if (error.response?.status === 422 && error.response.data.errors) {
@@ -291,7 +292,7 @@ const Register = () => {
                           label={(
                             <>
                               I agree to the{" "}
-                              <Link to="/terms" style={{ color: "#00AEEF" }}>
+                              <Link href="/terms" style={{ color: "#00AEEF" }}>
                                 Terms &amp; Conditions
                               </Link>
                             </>
@@ -338,7 +339,7 @@ const Register = () => {
 
                   <div className="text-center mt-4">
                     Already have an account?{" "}
-                    <Link to="/login" style={{ color: "#00AEEF" }}>
+                    <Link href="/login" style={{ color: "#00AEEF" }}>
                       Sign In
                     </Link>
                   </div>

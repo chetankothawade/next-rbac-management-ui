@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useSelector } from "react-redux";
 
 function Page403() {
@@ -20,7 +20,7 @@ function Page403() {
                 <div className="mt-3">
                   <h3 className="text-uppercase">Page 403 | Forbidden</h3>
                   <p className="text-muted mb-4">Access Denied.</p>
-                  <Link to={homePath} className="btn btn-primary w-sm">
+                  <Link href={homePath} className="btn btn-primary w-sm">
                     <i className="mdi mdi-home me-1" />
                     Back to home
                   </Link>

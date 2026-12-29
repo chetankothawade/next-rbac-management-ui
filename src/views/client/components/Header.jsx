@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Dropdown } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 
 import { useAuthHandlers } from "../../../hooks/useAuthHandlers";
 import { useAuthContext } from "../../../hooks/useAuthContext";
@@ -74,7 +74,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
             {/* User Dropdown */}
             <div className="dropdown ms-sm-3 header-item topbar-user" id="page-header-user-dropdown">
               <Dropdown align="end">
-                <Dropdown.Toggle as="div" className="btn">
+                <Dropdown.Toggle as="button" type="button" className="btn">
                   <span className="d-flex align-items-center">
                     <img
                       src={userAvatar}

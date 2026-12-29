@@ -2,7 +2,8 @@
 
 import React from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import authService from "../../../services/authService";
 import { motion } from "../../../lib/framer-motion";
@@ -19,7 +20,7 @@ import {
 } from "react-bootstrap";
 
 const ForgotPassword = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const {
     register,
@@ -37,7 +38,7 @@ const ForgotPassword = () => {
 
       if (response?.data?.status) {
         toast.success(response?.data?.message);
-        navigate("/login");
+        router.push("/login");
       }
     } catch (error) {
       if (error.response?.status === 422 && error.response.data.errors) {
@@ -207,7 +208,7 @@ const ForgotPassword = () => {
 
                   <div className="text-center mt-4">
                     <span className="text-muted">Remember your password?</span>{" "}
-                    <Link to="/login" style={{ color: "#00AEEF" }}>
+                    <Link href="/login" style={{ color: "#00AEEF" }}>
                       Sign In
                     </Link>
                   </div>

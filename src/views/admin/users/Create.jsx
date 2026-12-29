@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { Link, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
@@ -20,15 +21,15 @@ import { Form, Button, Card, Row, Col, Spinner } from "react-bootstrap";
 
 const Create = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const [redirectPath, setRedirectPath] = useState(null);
 
   useEffect(() => {
     if (!redirectPath) return;
-    const timer = setTimeout(() => navigate(redirectPath), 500);
+    const timer = setTimeout(() => router.push(redirectPath), 500);
     return () => clearTimeout(timer);
-  }, [redirectPath, navigate]);
+  }, [redirectPath, router]);
 
   const {
     register,
@@ -78,14 +79,14 @@ const Create = () => {
       <Row>
             <Col>
               <div className="page-title-box d-sm-flex align-items-center justify-content-between">
-                <h4 className="mb-0">{t("user.create_title")}</h4>
+                <h1 className="mb-0">{t("user.create_title")}</h1>
                 <div className="page-title-right">
                   <ol className="breadcrumb m-0">
                     <li className="breadcrumb-item">
-                      <Link to="/dashboard">{t("breadcrumb.dashboard")}</Link>
+                      <Link href="/dashboard">{t("breadcrumb.dashboard")}</Link>
                     </li>
                     <li className="breadcrumb-item">
-                      <Link to="/user">{t("breadcrumb.users")}</Link>
+                      <Link href="/user">{t("breadcrumb.users")}</Link>
                     </li>
                     <li className="breadcrumb-item active">
                       {t("breadcrumb.create")}
@@ -238,7 +239,7 @@ const Create = () => {
                           : t("button.submit")}
                       </Button>
 
-                      <Button as={Link} to="/user" variant="secondary">
+                      <Button as={Link} href="/user" variant="secondary">
                         {t("button.cancel")}
                       </Button>
                     </div>

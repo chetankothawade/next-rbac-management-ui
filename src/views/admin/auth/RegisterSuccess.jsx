@@ -1,17 +1,17 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { motion } from "../../../lib/framer-motion";
 import { Container, Row, Col, Card, Button } from "react-bootstrap";
 
 const RegisterSuccess = () => {
-    const navigate = useNavigate();
+    const router = useRouter();
 
       useEffect(() => {
-        const timer = setTimeout(() => navigate("/login"), 30000);
+        const timer = setTimeout(() => router.push("/login"), 30000);
         return () => clearTimeout(timer);
-      }, [navigate]);
+      }, [router]);
 
     return (
         <div className="min-vh-100 d-flex align-items-center">
@@ -93,7 +93,7 @@ const RegisterSuccess = () => {
                                     <Button
                                         variant="success"
                                         className="mt-3 fw-bold"
-                                        onClick={() => navigate("/login")}
+                                        onClick={() => router.push("/login")}
                                     >
                                         Go to Login
                                     </Button>

@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { Navigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Loader from "../components/Loader";
+import Redirect from "./routing/Redirect";
 import { fetchAccess } from "../redux/accessSlice";
 import { isSuperAdmin } from "../utils/rbac";
 
@@ -33,27 +33,27 @@ const ProtectedRoute = ({
 
   if (allowedRoles?.length) {
     if (!allowedRoles.includes(userRole)) {
-      return <Navigate to="/forbidden" replace />;
+      return <Redirect to="/forbidden" replace />;
     }
     return element;
   }
 
   if (loading || !loaded) return <Loader />;
 
-  if (error) return <Navigate to="/forbidden" replace />;
+  if (error) return <Redirect to="/forbidden" replace />;
 
   if (isSuperAdmin(userRole)) {
     return element;
   }
 
   if (!roleModules?.includes(module)) {
-    return <Navigate to="/forbidden" replace />;
+    return <Redirect to="/forbidden" replace />;
   }
 
   const hasPermission = list?.[module]?.includes(permission);
 
   if (!hasPermission) {
-    return <Navigate to="/forbidden" replace />;
+    return <Redirect to="/forbidden" replace />;
   }
 
   return element;

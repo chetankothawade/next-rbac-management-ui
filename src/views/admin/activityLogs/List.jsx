@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import Link from "next/link";
 import toast from "react-hot-toast";
 
 import {
@@ -18,6 +18,7 @@ import { SkeletonLayout, SkeletonTableList } from "../../../components/skeleton"
 
 // Hooks
 import usePagination from "../../../hooks/usePagination";
+import useQueryParams from "../../../hooks/useQueryParams";
 import useSearchTable from "../../../hooks/useSearchTable";
 import useSortableTable from "../../../hooks/useSortableTable";
 import useAccess from "../../../hooks/useAccess";
@@ -30,7 +31,7 @@ import activityLogService from "../../../services/activityLogService";
 const DEFAULT_PER_PAGE = 10;
 
 const ActivityLogList = () => {
-    const [searchParams, setSearchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useQueryParams();
 
     const [loading, setLoading] = useState(false);
     const [activityLogs, setActivityLogs] = useState([]);
@@ -141,12 +142,12 @@ const ActivityLogList = () => {
                     <Row>
                         <Col>
                             <div className="page-title-box d-flex align-items-center justify-content-between">
-                                <h4 className="mb-0">Activity Logs</h4>
+                                <h1 className="mb-0">Activity Logs</h1>
 
                                 <div className="page-title-right">
                                     <ol className="breadcrumb m-0">
                                         <li className="breadcrumb-item">
-                                            <Link to="/dashboard">Dashboard</Link>
+                                            <Link href="/dashboard">Dashboard</Link>
                                         </li>
                                         <li className="breadcrumb-item active">Activity Logs</li>
                                     </ol>
@@ -161,7 +162,7 @@ const ActivityLogList = () => {
                             <Card className="shadow-sm">
                                 <Card.Header className="border-0">
                                     <Row className="g-4 align-items-center">
-                                        <Col sm={3}>
+                                        <Col sm={6} md={4} lg={3}>
                                             <div className="search-box">
                                                 <Form.Control
                                                     value={search}
@@ -170,9 +171,10 @@ const ActivityLogList = () => {
                                                         setPage(1);
                                                     }}
                                                     placeholder="Search by log name..."
+                                                    aria-label="Search by log name"
                                                     disabled={!canView}
                                                 />
-                                                <i className="ri-search-line  search-icon" />
+                                                <i className="ri-search-line search-icon" aria-hidden="true" />
                                             </div>
                                         </Col>
                                     </Row>
@@ -197,9 +199,22 @@ const ActivityLogList = () => {
                                                             key={col.field}
                                                             className="sort"
                                                             style={{ width: col.width }}
-                                                            onClick={() => handleSortByColumn(col.field)}
+                                                            aria-sort={
+                                                                sortedField === col.field
+                                                                    ? sortedBy === "asc"
+                                                                        ? "ascending"
+                                                                        : "descending"
+                                                                    : "none"
+                                                            }
                                                         >
-                                                            {col.label} {renderSortingIcon(col.field)}
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-link p-0 text-reset fw-semibold text-decoration-none d-inline-flex align-items-center gap-1"
+                                                                onClick={() => handleSortByColumn(col.field)}
+                                                            >
+                                                                <span>{col.label}</span>
+                                                                {renderSortingIcon(col.field)}
+                                                            </button>
                                                         </th>
                                                     ))}
                                                     <th style={{ width: "20%" }}>Properties</th>

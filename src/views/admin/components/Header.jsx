@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Dropdown } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 
 import { useAuthHandlers } from "../../../hooks/useAuthHandlers";
 import { useAuthContext } from "../../../hooks/useAuthContext";
@@ -76,7 +76,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
             {/* User Dropdown */}
             <div className="dropdown ms-sm-3 header-item topbar-user" id="page-header-user-dropdown">
               <Dropdown align="end">
-                <Dropdown.Toggle as="div" className="btn">
+                <Dropdown.Toggle as="button" type="button" className="btn">
                   <span className="d-flex align-items-center">
                     <img
                       src={userAvatar}
@@ -102,14 +102,14 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
                   </h6>
 
                   {/* Profile */}
-                  <Dropdown.Item as={Link} to={`/user/profile/${authUuid}`}>
+                  <Dropdown.Item as={Link} href={`/user/profile/${authUuid}`}>
                     <i className="mdi mdi-account-circle text-muted fs-16 me-1" />
                     Profile
                   </Dropdown.Item>
 
                   {/* Super Admin only */}
                   {isSuperAdmin(authUserRole) && (
-                    <Dropdown.Item as={Link} to="/module/permission">
+                    <Dropdown.Item as={Link} href="/module/permission">
                       <i className="mdi mdi-shield-key text-muted fs-16 me-1" />
                       Module Access Permissions
                     </Dropdown.Item>
@@ -117,7 +117,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
 
                    {/* Super Admin only */}
                   {isSuperAdmin(authUserRole) && (
-                    <Dropdown.Item as={Link} to="/module/permission/role">
+                    <Dropdown.Item as={Link} href="/module/permission/role">
                       <i className="mdi mdi-shield-lock text-muted fs-16 me-1" />
                       Role Module Access
                     </Dropdown.Item>

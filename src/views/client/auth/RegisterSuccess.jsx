@@ -1,18 +1,19 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "../../../lib/framer-motion";
 import { Button, Container, Row, Col, Card } from "react-bootstrap";
 
 const ClientRegisterSuccess = () => {
-    const navigate = useNavigate();
+    const router = useRouter();
 
     // OPTIONAL: Redirect after 30 seconds
     useEffect(() => {
-        const timer = setTimeout(() => navigate("/client/login"), 30000);
+        const timer = setTimeout(() => router.push("/client/login"), 30000);
         return () => clearTimeout(timer);
-    }, [navigate]);
+    }, [router]);
 
     return (
         <div className="min-vh-100 d-flex align-items-center bg-light">
@@ -72,7 +73,7 @@ const ClientRegisterSuccess = () => {
                                         size="lg"
                                         variant="primary"
                                         as={Link}
-                                        to="/client/login"
+                                        href="/client/login"
                                         className="fw-semibold"
                                     >
                                         Go to Login

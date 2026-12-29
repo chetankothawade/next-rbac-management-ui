@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import Link from "next/link";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import * as FeatherIcons from "react-feather";
 
@@ -24,9 +25,9 @@ import iconNames from "../../../utils/reactFeatherIcons.json";
 import { moduleRoutePattern } from "../../../utils/validation";
 
 const EditModule = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { uuid } = useParams();
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
   const page = searchParams.get("page") || "1";
   const parentIdFromUrl = Number(searchParams.get("parentId") || 0);
 
@@ -86,7 +87,7 @@ const EditModule = () => {
           const response = detailResult.value;
           if (!response?.data?.status) {
             toast.error("Module not found");
-            navigate("/module");
+            router.push("/module");
             return;
           }
 
@@ -114,7 +115,7 @@ const EditModule = () => {
     loadData();
 
     return () => controller.abort();
-  }, [uuid, navigate, setValue]);
+  }, [uuid, router, setValue]);
 
   /** Update Module */
   const updateModule = async (formData) => {
@@ -139,7 +140,7 @@ const EditModule = () => {
             ? `/module/${payload.parent_id}`
             : `/module?page=${page}`;
 
-        navigate(redirectUrl, { replace: true });
+        router.replace(redirectUrl);
       }
     } catch (error) {
       if (error.response?.status === 422) {
@@ -167,16 +168,16 @@ const EditModule = () => {
       <Row>
         <Col>
           <div className="page-title-box d-flex align-items-center justify-content-between">
-            <h4 className="mb-0">
+            <h1 className="mb-0">
               {isSubModule === "Y" ? "Edit Sub Module" : "Edit Module"}
-            </h4>
+            </h1>
             <div className="page-title-right">
               <ol className="breadcrumb m-0">
                 <li className="breadcrumb-item">
-                  <Link to="/dashboard">Dashboard</Link>
+                  <Link href="/dashboard">Dashboard</Link>
                 </li>
                 <li className="breadcrumb-item">
-                  <Link to={`/module?page=${page}`}>Module</Link>
+                  <Link href={`/module?page=${page}`}>Module</Link>
                 </li>
                 <li className="breadcrumb-item active">Edit</li>
               </ol>
@@ -410,7 +411,7 @@ const EditModule = () => {
                   </Button>
                   <Button
                     as={Link}
-                    to={
+                    href={
                       isSubModule === "Y"
                         ? `/module/${parentId}`
                         : `/module?page=${page}`

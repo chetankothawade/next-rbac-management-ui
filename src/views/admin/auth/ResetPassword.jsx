@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import authService from "../../../services/authService";
 import { motion } from "../../../lib/framer-motion";
@@ -23,8 +24,8 @@ import {
 } from "react-bootstrap";
 
 const ResetPassword = () => {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
 
   const token = searchParams.get("token") || "";
@@ -49,9 +50,9 @@ const ResetPassword = () => {
     if (email) setValue("email", email);
 
     if (token || email) {
-      navigate("/reset-password", { replace: true });
+      router.replace("/reset-password");
     }
-  }, [token, email, setValue, navigate]);
+  }, [token, email, setValue, router]);
 
   const onSubmit = async (data) => {
     clearErrors();
@@ -60,7 +61,7 @@ const ResetPassword = () => {
 
       if (response?.data?.status) {
         toast.success(response?.data?.message);
-        navigate("/login");
+        router.push("/login");
       }
     } catch (error) {
       if (error.response?.status === 422 && error.response.data.errors) {
@@ -279,7 +280,7 @@ const ResetPassword = () => {
 
                   <div className="text-center mt-4">
                     <span className="text-muted">Remember your password?</span>{" "}
-                    <Link to="/login" style={{ color: "#00AEEF" }}>
+                    <Link href="/login" style={{ color: "#00AEEF" }}>
                       Sign In
                     </Link>
                   </div>

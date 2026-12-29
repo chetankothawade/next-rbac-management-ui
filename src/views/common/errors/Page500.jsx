@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useSelector } from "react-redux";
 
 function Page500() {
@@ -30,7 +30,7 @@ function Page500() {
                   Server Error 500. We're not exactly sure what happened, but our
                   servers say something is wrong.
                 </p>
-                <Link to={homePath} className="btn btn-primary w-sm">
+                <Link href={homePath} className="btn btn-primary w-sm">
                   <i className="mdi mdi-home me-1" />
                   Back to home
                 </Link>

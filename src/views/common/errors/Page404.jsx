@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useSelector } from "react-redux";
 
 function Page404() {
@@ -27,7 +27,7 @@ function Page404() {
                   <p className="text-muted mb-4">
                     The page you are looking for is not available!
                   </p>
-                  <Link to={homePath} className="btn btn-primary w-sm">
+                  <Link href={homePath} className="btn btn-primary w-sm">
                     <i className="mdi mdi-home me-1" />
                     Back to home
                   </Link>

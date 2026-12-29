@@ -24,7 +24,7 @@ export const fetchAccess = createAsyncThunk(
         : undefined;
 
       const response = await http.get(
-        `user-permissions/${userUuid}/module-access`,
+        `user-permissions/${encodeURIComponent(userUuid)}/module-access`,
         config
       );
       return response.data; // contains status, message, data

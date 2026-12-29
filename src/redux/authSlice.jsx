@@ -24,15 +24,42 @@ const EMPTY_AUTH = {
   isAuth: false,
 };
 
+/** Check if a JWT token is expired (opaque non-JWT tokens are treated as non-expired) */
+const isTokenExpired = (token) => {
+  if (!token || typeof token !== "string") return true;
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+
+  try {
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(base64));
+    if (typeof payload?.exp === "number") {
+      return Date.now() >= payload.exp * 1000;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+};
+
 /** Load auth from localStorage */
 const getAuthFromStorage = (prefix) => {
   if (typeof window === "undefined") {
     return { ...EMPTY_AUTH };
   }
 
+  const token = localStorage.getItem(`${prefix}_auth_token`);
+  if (!token || isTokenExpired(token)) {
+    localStorage.removeItem(`${prefix}_user`);
+    localStorage.removeItem(`${prefix}_auth_token`);
+    localStorage.removeItem(`${prefix}_role`);
+    localStorage.removeItem(`${prefix}_is_auth`);
+    return { ...EMPTY_AUTH };
+  }
+
   return {
     user: safeParse(localStorage.getItem(`${prefix}_user`)),
-    token: localStorage.getItem(`${prefix}_auth_token`),
+    token,
     role: localStorage.getItem(`${prefix}_role`),
     isAuth: localStorage.getItem(`${prefix}_is_auth`) === "true",
   };

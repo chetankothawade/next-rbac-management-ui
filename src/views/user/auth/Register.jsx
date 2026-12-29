@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -33,21 +33,24 @@ const ClientRegister = () => {
     formState: { errors, isSubmitting, touchedFields },
     setError,
     clearErrors,
-    setValue,
   } = useForm({ mode: "onBlur" });
 
   const passwordValue = watch("password");
-
-  useEffect(() => {
-    setValue("role", "client"); // auto assign for API
-  }, [setValue]);
 
   /** Submit handler */
   const onSubmit = async (data) => {
     clearErrors();
 
     try {
-      const result = await http.post("client/register", data);
+      const payload = {
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        confirmPassword: data.confirmPassword,
+        terms: data.terms,
+        role: "client",
+      };
+      const result = await http.post("client/register", payload);
 
       if (result.data.status) {
         toast.success("Registration successful!");
@@ -128,13 +131,12 @@ const ClientRegister = () => {
                   </div>
 
                   <Form onSubmit={handleSubmit(onSubmit)}>
-                    <input type="hidden" {...register("role")} value="client" />
-
                     {/* FULL NAME */}
                     <Form.Group className="mb-2">
                       <Form.Label>Full Name</Form.Label>
                       <Form.Control
                         type="text"
+                        maxLength={255}
                         placeholder="Enter full name"
                         isInvalid={!!errors.name}
                         isValid={touchedFields.name && !errors.name}
@@ -152,6 +154,7 @@ const ClientRegister = () => {
                       <Form.Label>Email</Form.Label>
                       <Form.Control
                         type="email"
+                        maxLength={255}
                         placeholder="Enter your email"
                         autoComplete="email"
                         isInvalid={!!errors.email}
@@ -176,6 +179,7 @@ const ClientRegister = () => {
                       <InputGroup>
                         <Form.Control
                           type={showPassword ? "text" : "password"}
+                          maxLength={128}
                           placeholder="Enter password"
                           autoComplete="new-password"
                           isInvalid={!!errors.password}
@@ -209,6 +213,7 @@ const ClientRegister = () => {
 
                       <Form.Control
                         type="password"
+                        maxLength={128}
                         placeholder="Confirm password"
                         autoComplete="new-password"
                         isInvalid={!!errors.confirmPassword}

@@ -5,7 +5,9 @@ import Link from "next/link";
 
 export default function Error({ error, reset }) {
   useEffect(() => {
-    console.error("Route error:", error);
+    if (process.env.NODE_ENV !== "production") {
+      console.error("Route error:", error);
+    }
   }, [error]);
 
   return (

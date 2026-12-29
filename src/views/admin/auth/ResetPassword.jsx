@@ -47,7 +47,11 @@ const ResetPassword = () => {
   useEffect(() => {
     if (token) setValue("token", token);
     if (email) setValue("email", email);
-  }, [token, email, setValue]);
+
+    if (token || email) {
+      navigate("/reset-password", { replace: true });
+    }
+  }, [token, email, setValue, navigate]);
 
   const onSubmit = async (data) => {
     clearErrors();
@@ -188,6 +192,7 @@ const ResetPassword = () => {
                           <InputGroup>
                             <Form.Control
                               type={showPassword ? "text" : "password"}
+                              maxLength={128}
                               placeholder="Enter new password"
                               autoComplete="new-password"
                               isInvalid={!!errors.password}
@@ -225,6 +230,7 @@ const ResetPassword = () => {
                           <Form.Label>Confirm Password</Form.Label>
                           <Form.Control
                             type="password"
+                            maxLength={128}
                             placeholder="Confirm password"
                             autoComplete="new-password"
                             isInvalid={!!errors.password_confirmation}

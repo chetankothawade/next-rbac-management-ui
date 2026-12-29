@@ -8,7 +8,7 @@ import { useAuthHandlers } from "../../../redux/authHelpers";
 import { useAuthContext } from "../../../redux/hooks/useAuthContext";
 
 import http from "../../../utils/http";
-import { formatString } from "../../../utils/helpers";
+import { formatString, isSuperAdmin } from "../../../utils/helpers";
 import LightDark from "../../../components/layout/LightDark";
 
 const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
@@ -32,7 +32,9 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
       const response = await http.post("logout", { role: authType });
       handleLogout(response, authType);
     } catch (error) {
-      console.error("Logout error:", error);
+      if (process.env.NODE_ENV !== "production") {
+        console.error("Logout error:", error);
+      }
     }
   }, [handleLogout, authType]);
 
@@ -134,7 +136,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
                   </Dropdown.Item>
 
                   {/* Super Admin only */}
-                  {authUserRole === "super_admin" && (
+                  {isSuperAdmin(authUserRole) && (
                     <Dropdown.Item as={Link} to="/module/permission">
                       <i className="mdi mdi-shield-key text-muted fs-16 me-1" />
                       Module Access Permissions
@@ -142,7 +144,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
                   )}
 
                    {/* Super Admin only */}
-                  {authUserRole === "super_admin" && (
+                  {isSuperAdmin(authUserRole) && (
                     <Dropdown.Item as={Link} to="/module/permission/role">
                       <i className="mdi mdi-shield-lock text-muted fs-16 me-1" />
                       Role Module Access

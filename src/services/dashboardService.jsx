@@ -21,7 +21,7 @@ const dashboardService = {
   },
 
   sendReminder(invoiceUuid) {
-    return http.post(`invoices/${invoiceUuid}/send-reminder-email`);
+    return http.post(`invoices/${encodeURIComponent(invoiceUuid)}/send-reminder-email`);
   },
 
 };

@@ -4,7 +4,9 @@ import { useEffect } from "react";
 
 export default function GlobalError({ error, reset }) {
   useEffect(() => {
-    console.error("Global error:", error);
+    if (process.env.NODE_ENV !== "production") {
+      console.error("Global error:", error);
+    }
   }, [error]);
 
   return (

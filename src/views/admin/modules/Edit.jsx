@@ -21,6 +21,7 @@ import {
 
 import { SkeletonLayout, SkeletonForm } from "../../../components/Skeleton";
 import iconNames from "../../../utils/reactFeatherIcons.json";
+import { moduleRoutePattern } from "../../../utils/helpers";
 
 const EditModule = () => {
   const navigate = useNavigate();
@@ -197,6 +198,7 @@ const EditModule = () => {
                   </Form.Label>
                   <Form.Control
                     type="text"
+                    maxLength={255}
                     placeholder="Enter name"
                     isInvalid={!!errors.name}
                     isValid={touchedFields.name && !errors.name}
@@ -265,10 +267,17 @@ const EditModule = () => {
 
                   <Form.Control
                     type="text"
+                    maxLength={255}
                     placeholder="Enter route"
                     isInvalid={!!errors.url}
                     isValid={touchedFields.url && !errors.url}
-                    {...register("url", { required: "Route is required" })}
+                    {...register("url", {
+                      required: "Route is required",
+                      pattern: {
+                        value: moduleRoutePattern,
+                        message: "Route must start with / and use valid path characters",
+                      },
+                    })}
                   />
 
                   <Form.Control.Feedback type="invalid">

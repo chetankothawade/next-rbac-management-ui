@@ -33,7 +33,9 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
       const response = await http.post("client/logout", { role: authType });
       handleLogout(response, authType);
     } catch (error) {
-      console.error("Logout error:", error);
+      if (process.env.NODE_ENV !== "production") {
+        console.error("Logout error:", error);
+      }
     }
   }, [handleLogout, authType]);
 

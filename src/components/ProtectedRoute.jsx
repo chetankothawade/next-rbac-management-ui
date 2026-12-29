@@ -6,8 +6,7 @@ import { usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import Loader from "../components/Loader";
 import { fetchAccess } from "../redux/accessSlice";
-
-const SUPER_ADMIN_ROLES = ["super_admin", "system_admin"];
+import { isSuperAdmin } from "../utils/helpers";
 
 const ProtectedRoute = ({
   element,
@@ -48,7 +47,7 @@ const ProtectedRoute = ({
 
   if (error) return <Navigate to="/forbidden" replace />;
 
-  if (SUPER_ADMIN_ROLES.includes(userRole)) {
+  if (isSuperAdmin(userRole)) {
     return element;
   }
 

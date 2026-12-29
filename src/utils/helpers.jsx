@@ -1,6 +1,19 @@
 // src/utils/helpers.jsx
 
 /**
+ * AUTH / SECURITY HELPERS
+ */
+export const SUPER_ADMIN_ROLES = ["super_admin", "system_admin"];
+
+export const isSuperAdmin = (role) => SUPER_ADMIN_ROLES.includes(role);
+
+export const isSafeInternalPath = (url) =>
+  typeof url === "string" &&
+  url.startsWith("/") &&
+  !url.startsWith("//") &&
+  !/[\r\n]/.test(url);
+
+/**
  * PHONE HELPERS
  */
 export const formatPhone = (value = "") => {
@@ -19,9 +32,11 @@ export const isValidPhone = (value = "") => {
 /**
  * VALIDATION HELPERS
  */
-export const emailPattern = /^\S+@\S+$/i;
+export const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export const passwordPattern = /(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}/;
+export const passwordPattern = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,128}$/;
+
+export const moduleRoutePattern = /^\/[a-zA-Z0-9\-_/]*$/;
 
 /**
  * GENERAL FORMATTERS

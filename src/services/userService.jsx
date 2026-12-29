@@ -12,7 +12,7 @@ const userService = {
    * Get a single user by ID
    */
   get: (id, config = {}) => {
-    return http.get(`users/${id}`, config);
+    return http.get(`users/${encodeURIComponent(id)}`, config);
   },
 
   /**
@@ -26,21 +26,21 @@ const userService = {
    * Update an existing user
    */
   update: (id, data) => {
-    return http.put(`users/${id}`, data);
+    return http.put(`users/${encodeURIComponent(id)}`, data);
   },
 
   /**
    * Delete a user
    */
   delete: (id) => {
-    return http.delete(`users/${id}`);
+    return http.delete(`users/${encodeURIComponent(id)}`);
   },
 
   /**
    * Update only user status
    */
   updateStatus: (id, status) => {
-    return http.put(`users/${id}/active`, { status });
+    return http.put(`users/${encodeURIComponent(id)}/active`, { status });
   },
 
   /**

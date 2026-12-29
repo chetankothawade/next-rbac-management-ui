@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { isSuperAdmin } from "../../../utils/helpers";
 
 import {
   Row,
@@ -432,8 +433,7 @@ const List = () => {
                                   )}
 
                                   {/* MODULE PERMISSIONS */}
-                                  {
-                                    userRole === "super_admin" && (
+                                  {isSuperAdmin(userRole) && (
                                       <OverlayTrigger
                                         placement="top"
                                         overlay={

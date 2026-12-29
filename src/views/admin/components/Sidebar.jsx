@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import SidebarSkeleton from "../../../components/Skeleton/SidebarSkeleton";
 import iconNames from "../../../utils/reactFeatherIcons.json";
+import { isSafeInternalPath } from "../../../utils/helpers";
 
 
 const closeSidebarOnMobile = () => {
@@ -29,19 +30,23 @@ const renderIcon = (iconName) => {
 };
 
 // Simple Menu Item Component (SRP: Handles simple menu rendering)
-const SimpleMenuItem = ({ mod, pathname }) => (
-  <li className="nav-item">
-    <Link
-      to={mod.url}
-      onClick={closeSidebarOnMobile}
-      className={`nav-link menu-link d-flex align-items-center 
-      ${pathname.includes(mod.url) ? "active" : ""}`}
-    >
-      {renderIcon(mod.icon)}
-      <span className="ms-1">{mod.name}</span>
-    </Link>
-  </li>
-);
+const SimpleMenuItem = ({ mod, pathname }) => {
+  const safeUrl = isSafeInternalPath(mod.url) ? mod.url : "#";
+
+  return (
+    <li className="nav-item">
+      <Link
+        to={safeUrl}
+        onClick={closeSidebarOnMobile}
+        className={`nav-link menu-link d-flex align-items-center 
+      ${safeUrl !== "#" && pathname.includes(safeUrl) ? "active" : ""}`}
+      >
+        {renderIcon(mod.icon)}
+        <span className="ms-1">{mod.name}</span>
+      </Link>
+    </li>
+  );
+};
 
 // Collapsible Menu Item Component (SRP: Handles collapsible menu rendering)
 const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, pathname }) => (
@@ -64,18 +69,21 @@ const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, pathname }) => (
     <Collapse in={openMenu === mod.id}>
       <div id={`submenu-${mod.id}`} className="menu-dropdown">
         <Nav className="nav-sm flex-column">
-          {mod.children.map((child) => (
-            <Nav.Item key={child.id}>
-              <Nav.Link
-                as={Link}
-                onClick={closeSidebarOnMobile}
-                to={child.url}
-                className={pathname === child.url ? "active" : ""}
-              >
-                {child.name}
-              </Nav.Link>
-            </Nav.Item>
-          ))}
+          {mod.children.map((child) => {
+            const safeChildUrl = isSafeInternalPath(child.url) ? child.url : "#";
+            return (
+              <Nav.Item key={child.id}>
+                <Nav.Link
+                  as={Link}
+                  onClick={closeSidebarOnMobile}
+                  to={safeChildUrl}
+                  className={pathname === safeChildUrl ? "active" : ""}
+                >
+                  {child.name}
+                </Nav.Link>
+              </Nav.Item>
+            );
+          })}
         </Nav>
       </div>
     </Collapse>

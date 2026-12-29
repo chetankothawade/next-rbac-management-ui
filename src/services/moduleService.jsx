@@ -17,7 +17,7 @@ const moduleService = {
        GET SINGLE MODULE
        ------------------------------------------------------------- */
     get: (id, config = {}) => {
-        return http.get(`modules/${id}`, config);
+        return http.get(`modules/${encodeURIComponent(id)}`, config);
     },
 
     /* -------------------------------------------------------------
@@ -31,21 +31,21 @@ const moduleService = {
        UPDATE MODULE
        ------------------------------------------------------------- */
     update: (id, data) => {
-        return http.put(`modules/${id}`, data);
+        return http.put(`modules/${encodeURIComponent(id)}`, data);
     },
 
     /* -------------------------------------------------------------
        DELETE MODULE
        ------------------------------------------------------------- */
     delete: (id) => {
-        return http.delete(`modules/${id}`);
+        return http.delete(`modules/${encodeURIComponent(id)}`);
     },
 
     /* -------------------------------------------------------------
        UPDATE STATUS (activate/inactivate)
        ------------------------------------------------------------- */
     updateStatus: (id, status) => {
-        return http.put(`modules/${id}/active`, { status });
+        return http.put(`modules/${encodeURIComponent(id)}/active`, { status });
     },
 
     /* -------------------------------------------------------------

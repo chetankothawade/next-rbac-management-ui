@@ -39,11 +39,15 @@ const ClientResetPassword = () => {
     const passwordValue = watch("password");
 
 
-    /** Pre-fill email + token */
+    /** Pre-fill email + token and scrub from URL query string */
     useEffect(() => {
         if (token) setValue("token", token);
         if (email) setValue("email", email);
-    }, [token, email, setValue]);
+
+        if (token || email) {
+            navigate("/client/reset-password", { replace: true });
+        }
+    }, [token, email, setValue, navigate]);
 
     /** Submit new password (ADMIN style API) */
     const onSubmit = async (data) => {
@@ -132,6 +136,7 @@ const ClientResetPassword = () => {
                                             <InputGroup>
                                                 <Form.Control
                                                     type={showPassword ? "text" : "password"}
+                                                    maxLength={128}
                                                     placeholder="Enter new password"
                                                     autoComplete="new-password"
                                                     isInvalid={!!errors.password}
@@ -166,6 +171,7 @@ const ClientResetPassword = () => {
 
                                             <Form.Control
                                                 type="password"
+                                                maxLength={128}
                                                 placeholder="Confirm password"
                                                 autoComplete="new-password"
                                                 isInvalid={!!errors.password_confirmation}

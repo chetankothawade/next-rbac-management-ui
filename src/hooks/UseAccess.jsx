@@ -3,8 +3,7 @@
 import { useSelector } from "react-redux";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
-
-const SUPER_ADMIN_ROLES = ["super_admin", "system_admin"];
+import { isSuperAdmin } from "../utils/helpers";
 
 const useAccess = (moduleName, permission) => {
   const pathname = usePathname();
@@ -30,7 +29,7 @@ const useAccess = (moduleName, permission) => {
     if (!userData) return false;
 
     const userRole = userData?.role || userData?.user?.role;
-    if (SUPER_ADMIN_ROLES.includes(userRole)) {
+    if (isSuperAdmin(userRole)) {
       return true;
     }
 

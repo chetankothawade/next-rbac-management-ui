@@ -33,9 +33,12 @@ const ModuleAccess = () => {
   const fetchModules = useCallback(async (userUuid, signal) => {
     try {
       setLoadingModules(true);
-      const { data } = await http.get(`user-permissions/${userUuid}/getAll`, {
-        signal,
-      });
+      const { data } = await http.get(
+        `user-permissions/${encodeURIComponent(userUuid)}/getAll`,
+        {
+          signal,
+        }
+      );
       if (signal?.aborted) return;
 
       if (data?.status) {

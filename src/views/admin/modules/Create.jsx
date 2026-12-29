@@ -11,6 +11,7 @@ import moduleService from "../../../services/moduleService";
 
 import { Row, Col, Card, Form, Button, Spinner, Collapse } from "react-bootstrap";
 import iconNames from "../../../utils/reactFeatherIcons.json";
+import { moduleRoutePattern } from "../../../utils/helpers";
 
 const ModuleCreate = () => {
   const navigate = useNavigate();
@@ -143,6 +144,7 @@ const ModuleCreate = () => {
                       </Form.Label>
                       <Form.Control
                         type="text"
+                        maxLength={255}
                         placeholder="Enter module name"
                         isInvalid={!!errors.name}
                         isValid={touchedFields.name && !errors.name}
@@ -217,10 +219,17 @@ const ModuleCreate = () => {
 
                       <Form.Control
                         type="text"
+                        maxLength={255}
                         placeholder="Enter route (e.g. /module)"
                         isInvalid={!!errors.url}
                         isValid={touchedFields.url && !errors.url}
-                        {...register("url", { required: "Route is required" })}
+                        {...register("url", {
+                          required: "Route is required",
+                          pattern: {
+                            value: moduleRoutePattern,
+                            message: "Route must start with / and use valid path characters",
+                          },
+                        })}
                       />
 
                       <Form.Control.Feedback type="invalid">

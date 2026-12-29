@@ -72,6 +72,7 @@ export default function FormField({
     minLength,
     step,
     multiple,
+    accept,
   } = field;
 
   const isReadonly = Boolean(readonly || readOnly);
@@ -462,6 +463,7 @@ export default function FormField({
               disabled={disabled}
               readOnly={isReadonly}
               multiple={Boolean(multiple)}
+              accept={accept}
               onChange={(e) => {
                 if (!isReadonly) {
                   const fileList = e.target.files;

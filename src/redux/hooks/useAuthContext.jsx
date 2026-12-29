@@ -1,38 +1,29 @@
-//src/redux/hooks/useAuthContext.js
-import { useSelector } from "react-redux";
+"use client";
+
 import { useMemo } from "react";
-import {useLocation } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { usePathname } from "next/navigation";
 
 export const useAuthContext = () => {
+  const pathname = usePathname();
+  const isClient = /^\/client(\/|$)/.test(pathname);
 
-  const auth = useSelector((state) => state.auth);
+  const authSlice = useSelector((state) =>
+    isClient ? state.auth.user : state.auth.admin
+  );
 
-  // Memoize isClient to avoid recomputing on every render
-  const location = useLocation();
-  const isClient = useMemo(
-     () => /^\/client(\/|$)/.test(location.pathname),
-     [location.pathname]
-   );
+  return useMemo(() => {
+    const authUser = authSlice?.user ?? null;
 
-  // Memoize derived values to prevent unnecessary object recreation
-  const authSlice = useMemo(() => (isClient ? auth.user : auth.admin), [auth, isClient]);
-  const authUser = authSlice?.user ?? null;
-
-  return {
-    // context
-    isClient,
-    authType: isClient ? "client" : "admin",
-
-    // auth state
-    isAuthenticated: Boolean(authSlice?.token),
-
-    // user object
-    authUser,
-
-    // normalized fields
-    authUuid: authUser?.uuid ?? null,
-    authUserName: authUser?.name ?? (isClient ? "Client" : "Admin"),
-    authUserRole: authUser?.role ?? (isClient ? "client" : "admin"),
-    authUserStatus: authUser?.status ?? null,
-  };
+    return {
+      isClient,
+      authType: isClient ? "client" : "admin",
+      isAuthenticated: Boolean(authSlice?.token),
+      authUser,
+      authUuid: authUser?.uuid ?? null,
+      authUserName: authUser?.name ?? (isClient ? "Client" : "Admin"),
+      authUserRole: authUser?.role ?? (isClient ? "client" : "admin"),
+      authUserStatus: authUser?.status ?? null,
+    };
+  }, [authSlice, isClient]);
 };

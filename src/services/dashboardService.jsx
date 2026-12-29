@@ -6,17 +6,18 @@ const dashboardService = {
    * @param {Object} params
    * @param {string} params.currency - Currency code (INR, USD, etc)
    */
-  getSummary(params = {}) {
+  getSummary(params = {}, config = {}) {
     return http.get("dashboard/summary", {
       params,
+      ...config,
     });
   },
 
   /**
    * Currency list
    */
-  currencyList() {
-    return http.get("currencies/have_invoices");
+  currencyList(config = {}) {
+    return http.get("currencies/have_invoices", config);
   },
 
   sendReminder(invoiceUuid) {

@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useState, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -15,15 +17,17 @@ import Pagination from "../../../components/Pagination";
 import { SkeletonLayout, SkeletonTableList } from "../../../components/Skeleton";
 
 // Hooks
-import UsePagination from "../../../hooks/UsePagination";
-import UseSearchTable from "../../../hooks/UseSearchTable";
-import UseSortableTable from "../../../hooks/UseSortableTable";
-import UseAccess from "../../../hooks/UseAccess";
+import usePagination from "../../../hooks/usePagination";
+import useSearchTable from "../../../hooks/useSearchTable";
+import useSortableTable from "../../../hooks/useSortableTable";
+import useAccess from "../../../hooks/useAccess";
 
 import { formatDateTimeDDMMYYYY_12H, formatString } from "../../../utils/helpers";
 
 // Service
 import activityLogService from "../../../services/activityLogService";
+
+const DEFAULT_PER_PAGE = 10;
 
 const ActivityLogList = () => {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -32,7 +36,7 @@ const ActivityLogList = () => {
     const [activityLogs, setActivityLogs] = useState([]);
 
     const [pagination, setPagination] = useState({
-        perPage: 10,
+        perPage: DEFAULT_PER_PAGE,
         currentPage: 1,
         totalPages: 0,
     });
@@ -44,30 +48,31 @@ const ActivityLogList = () => {
     const initialSortedBy = searchParams.get("sortedBy") || "desc";
 
     /** Hooks **/
-    const { page, setPage, handlePageClick } = UsePagination(initialPage);
-    const { search, setSearch, debouncedSearch } = UseSearchTable(1000, initialSearch);
+    const { page, setPage, handlePageClick } = usePagination(initialPage);
+    const { search, setSearch, debouncedSearch } = useSearchTable(1000, initialSearch);
     const { sortedField, sortedBy, handleSortByColumn, renderSortingIcon } =
-        UseSortableTable(initialSortedField, initialSortedBy, setPage);
+        useSortableTable(initialSortedField, initialSortedBy, setPage);
 
     /** Permissions **/
-    const canView = UseAccess("Activity Logs", "view");
+    const canView = useAccess("Activity Logs", "view");
 
     /* ---------------------------------------------------------
        FETCH ACTIVITY LOGS (via service)
     --------------------------------------------------------- */
-    const fetchActivityLogs = useCallback(async () => {
+    const fetchActivityLogs = useCallback(async (signal) => {
         setLoading(true);
 
         try {
             const params = {
                 page,
-                perPage: pagination.perPage,
+                perPage: DEFAULT_PER_PAGE,
                 search: debouncedSearch,
                 sortedField,
                 sortedBy,
             };
 
-            const response = await activityLogService.list(params);
+            const response = await activityLogService.list(params, { signal });
+            if (signal?.aborted) return;
 
             if (response?.data?.status) {
                 const { data = [], pagination: pag = {} } = response.data;
@@ -75,7 +80,7 @@ const ActivityLogList = () => {
                 setActivityLogs(data);
 
                 setPagination({
-                    perPage: pag.perPage ?? 10,
+                    perPage: pag.perPage ?? DEFAULT_PER_PAGE,
                     currentPage: pag.currentPage ?? 1,
                     totalPages: pag.lastPage ?? 1,
                 });
@@ -83,28 +88,34 @@ const ActivityLogList = () => {
                 toast.error("Failed to load activity logs");
             }
         } catch (error) {
+            if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
             toast.error(error.response?.data?.message || "Failed to fetch activity logs");
         } finally {
-            setLoading(false);
+            if (!signal?.aborted) {
+                setLoading(false);
+            }
         }
-    }, [page, debouncedSearch, sortedField, sortedBy, pagination.perPage]);
+    }, [page, debouncedSearch, sortedField, sortedBy]);
 
     useEffect(() => {
-        fetchActivityLogs();
+        const controller = new AbortController();
+        fetchActivityLogs(controller.signal);
+
+        return () => controller.abort();
     }, [fetchActivityLogs]);
 
     /** Sync URL parameters **/
     useEffect(() => {
-        setSearchParams(
-            {
-                page,
-                search: debouncedSearch,
-                sortedField,
-                sortedBy,
-            },
-            { replace: true }
-        );
-    }, [page, debouncedSearch, sortedField, sortedBy, setSearchParams]);
+        const nextParams = new URLSearchParams();
+        nextParams.set("page", String(page));
+        if (debouncedSearch) nextParams.set("search", debouncedSearch);
+        nextParams.set("sortedField", sortedField);
+        nextParams.set("sortedBy", sortedBy);
+
+        if (nextParams.toString() !== searchParams.toString()) {
+            setSearchParams(nextParams, { replace: true });
+        }
+    }, [page, debouncedSearch, sortedField, sortedBy, searchParams, setSearchParams]);
 
     /* =========================================================
        RENDER UI

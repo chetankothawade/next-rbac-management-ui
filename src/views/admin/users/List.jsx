@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useState, useCallback } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -24,10 +26,10 @@ import { SkeletonLayout, SkeletonTable } from "../../../components/Skeleton";
 import userService from "../../../services/userService";
 
 // Hooks
-import UsePagination from "../../../hooks/UsePagination";
-import UseSearchTable from "../../../hooks/UseSearchTable";
-import UseSortableTable from "../../../hooks/UseSortableTable";
-import UseAccess from "../../../hooks/UseAccess";
+import usePagination from "../../../hooks/usePagination";
+import useSearchTable from "../../../hooks/useSearchTable";
+import useSortableTable from "../../../hooks/useSortableTable";
+import useAccess from "../../../hooks/useAccess";
 
 const List = () => {
   const { t } = useTranslation();
@@ -54,22 +56,22 @@ const List = () => {
   const initialSortedBy = searchParams.get("sortedBy") || "desc";
 
   /* ----------------- Custom Hooks ----------------- */
-  const { page, setPage, handlePageClick } = UsePagination(initialPage);
-  const { search, setSearch, debouncedSearch } = UseSearchTable(1000, initialSearch);
+  const { page, setPage, handlePageClick } = usePagination(initialPage);
+  const { search, setSearch, debouncedSearch } = useSearchTable(1000, initialSearch);
   const { sortedField, sortedBy, handleSortByColumn, renderSortingIcon } =
-    UseSortableTable(initialSortedField, initialSortedBy, setPage);
+    useSortableTable(initialSortedField, initialSortedBy, setPage);
 
   /* ----------------- Permissions ----------------- */
-  const canCreate = UseAccess("users", "create");
-  const canEdit = UseAccess("users", "edit");
-  const canDelete = UseAccess("users", "delete");
-  const canApprove = UseAccess("users", "status");
-  const canView = UseAccess("users", "view");
+  const canCreate = useAccess("users", "create");
+  const canEdit = useAccess("users", "edit");
+  const canDelete = useAccess("users", "delete");
+  const canApprove = useAccess("users", "status");
+  const canView = useAccess("users", "view");
 
   /* ---------------------------------------------------------
      FETCH USERS
      --------------------------------------------------------- */
-  const fetchUsers = useCallback(async () => {
+  const fetchUsers = useCallback(async (signal) => {
     setLoading(true);
 
     try {
@@ -80,7 +82,9 @@ const List = () => {
         sortedBy,
       };
 
-      const response = await userService.list(params);
+      const response = await userService.list(params, { signal });
+
+      if (signal?.aborted) return;
 
       if (response?.data?.status) {
         const { data = [], pagination: pag = {} } = response.data;
@@ -93,30 +97,36 @@ const List = () => {
         });
       }
     } catch (error) {
+      if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
       toast.error(
         error.response?.data?.message || t("toast.fetch_failed")
       );
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, [page, debouncedSearch, sortedField, sortedBy, t]);
 
   useEffect(() => {
-    fetchUsers();
+    const controller = new AbortController();
+    fetchUsers(controller.signal);
+
+    return () => controller.abort();
   }, [fetchUsers]);
 
   /* ----------------- Sync URL with parameters ----------------- */
   useEffect(() => {
-    setSearchParams(
-      {
-        page,
-        search: debouncedSearch,
-        sortedField,
-        sortedBy,
-      },
-      { replace: true }
-    );
-  }, [page, debouncedSearch, sortedField, sortedBy, setSearchParams]);
+    const nextParams = new URLSearchParams();
+    nextParams.set("page", String(page));
+    if (debouncedSearch) nextParams.set("search", debouncedSearch);
+    nextParams.set("sortedField", sortedField);
+    nextParams.set("sortedBy", sortedBy);
+
+    if (nextParams.toString() !== searchParams.toString()) {
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [page, debouncedSearch, sortedField, sortedBy, searchParams, setSearchParams]);
 
   /* ---------------------------------------------------------
      DELETE USER

@@ -1,22 +1,11 @@
 "use client";
 
-import { useSelector } from "react-redux";
-
-import Loader from "@/src/components/Loader";
-import { PublicRoute } from "@/src/components/PublicRoute";
+import AuthRouteGate from "./AuthRouteGate";
 
 export default function AdminPublicPage({ children }) {
-  const { admin, loading } = useSelector((state) => state.auth);
-
-  if (loading) {
-    return <Loader />;
-  }
-
   return (
-    <PublicRoute
-      isAuthenticated={Boolean(admin?.token)}
-      redirectTo="/dashboard"
-      element={children}
-    />
+    <AuthRouteGate scope="admin" mode="public" redirectTo="/dashboard">
+      {children}
+    </AuthRouteGate>
   );
 }

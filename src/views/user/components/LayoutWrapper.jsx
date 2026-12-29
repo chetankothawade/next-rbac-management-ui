@@ -1,8 +1,7 @@
-// src/views/user/components/LayoutWrapper.jsx
 "use client";
 
 import React from "react";
-import { useLocation } from "react-router-dom";
+import { usePathname } from "next/navigation";
 
 import Header from "./Header";
 import Sidebar from "./Sidebar";
@@ -10,16 +9,16 @@ import Footer from "../../../components/layout/Footer";
 import Loader from "../../../components/Loader";
 import RightSidebar from "../../../components/layout/RightSidebar";
 
-import useHeaderShadow from "../../../hooks/UseHeaderShadow";
-import useLayoutTheme from "../../../hooks/UseLayoutTheme";
-import useSidebarDismiss from "../../../hooks/UseSidebarDismiss";
+import useHeaderShadow from "../../../hooks/useHeaderShadow";
+import useLayoutTheme from "../../../hooks/useLayoutTheme";
+import useSidebarDismiss from "../../../hooks/useSidebarDismiss";
 
 const LayoutWrapper = ({ children, loading = false }) => {
-  const location = useLocation();
+  const pathname = usePathname();
   const headerClass = useHeaderShadow();
   const { layoutMode, setLayoutMode } = useLayoutTheme();
 
-  useSidebarDismiss(location.pathname);
+  useSidebarDismiss(pathname);
 
   return (
     <>

@@ -1,8 +1,8 @@
-// src/components/Header.jsx
+"use client";
+
 import React, { useCallback } from "react";
 import { Dropdown } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import { useDispatch } from "react-redux";
 
 import { useAuthHandlers } from "../../../redux/authHelpers";
 import { useAuthContext } from "../../../redux/hooks/useAuthContext";
@@ -12,14 +12,11 @@ import { formatString } from "../../../utils/helpers";
 import LightDark from "../../../components/layout/LightDark";
 
 const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
-  const dispatch = useDispatch();
   const { handleLogout } = useAuthHandlers();
 
-  /** 🔐 Auth Context */
+  /** Auth Context */
   const {
-   // authUser,
     authType,
-    authUuid,
     authUserName,
     authUserRole,
   } = useAuthContext();
@@ -34,11 +31,11 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
   const onLogout = useCallback(async () => {
     try {
       const response = await http.post("client/logout", { role: authType });
-      handleLogout(dispatch, response, authType);
+      handleLogout(response, authType);
     } catch (error) {
       console.error("Logout error:", error);
     }
-  }, [dispatch, handleLogout, authType]);
+  }, [handleLogout, authType]);
 
   /**
    * Toggle sidebar
@@ -130,16 +127,6 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
                   <h6 className="dropdown-header">
                     Welcome {authUserName}!
                   </h6>
-
-
-                  {authUuid !== null && (
-                    <Dropdown.Item as={Link} to={`/client/profile/${authUuid}`}>
-                      <i className="mdi mdi-account-child-circle text-muted fs-16 me-1" />
-                      My Company Profile
-                    </Dropdown.Item>
-                  )}
-
-                  <Dropdown.Divider />
 
                   {/* Logout */}
                   <Dropdown.Item as="button" onClick={onLogout}>

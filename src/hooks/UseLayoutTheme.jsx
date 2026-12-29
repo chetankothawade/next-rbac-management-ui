@@ -1,30 +1,60 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import {
   DEFAULT_LAYOUT_MODE,
   applyLayoutAttributes,
-  getDocumentLayoutMode,
   readStoredLayoutMode,
   resolveLayoutMode,
 } from "../lib/layoutAttributes";
 
+const LAYOUT_MODE_EVENT = "nack-layout-mode-change";
+
+function subscribe(callback) {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  window.addEventListener("storage", callback);
+  window.addEventListener(LAYOUT_MODE_EVENT, callback);
+
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(LAYOUT_MODE_EVENT, callback);
+  };
+}
+
+function getSnapshot() {
+  return readStoredLayoutMode();
+}
+
+function getServerSnapshot() {
+  return DEFAULT_LAYOUT_MODE;
+}
+
 export default function useLayoutTheme() {
-  const [layoutMode, setLayoutMode] = useState(() =>
-    typeof window === "undefined"
-      ? DEFAULT_LAYOUT_MODE
-      : resolveLayoutMode(readStoredLayoutMode() || getDocumentLayoutMode())
+  const layoutMode = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
   );
 
   useEffect(() => {
-    const nextMode = resolveLayoutMode(layoutMode);
-
     applyLayoutAttributes({
-      "data-layout-mode": nextMode,
+      "data-layout-mode": resolveLayoutMode(layoutMode),
     });
-    sessionStorage.setItem("data-layout-mode", nextMode);
   }, [layoutMode]);
+
+  const setLayoutMode = useCallback((mode) => {
+    const nextMode = resolveLayoutMode(mode);
+
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem("data-layout-mode", nextMode);
+      applyLayoutAttributes({ "data-layout-mode": nextMode });
+      window.dispatchEvent(new Event(LAYOUT_MODE_EVENT));
+    }
+  }, []);
 
   return { layoutMode, setLayoutMode };
 }

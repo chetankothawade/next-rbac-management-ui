@@ -1,4 +1,5 @@
-// src/views/admin/users/Profile.jsx
+"use client";
+
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -13,9 +14,8 @@ import { useTranslation } from "react-i18next";
 import LayoutWrapper from "../components/LayoutWrapper";
 import userService from "../../../services/userService";
 import { useAuthContext } from "../../../redux/hooks/useAuthContext";
-import { useDispatch } from "react-redux";
 import { useAuthHandlers } from "../../../redux/authHelpers";
-import UseAccess from "../../../hooks/UseAccess";
+import useAccess from "../../../hooks/useAccess";
 import FormField from "../../../components/FormFields/FormField";
 
 import { Form, Button, Card, Row, Col, Spinner } from "react-bootstrap";
@@ -39,9 +39,8 @@ const Profile = () => {
 
   const { authUuid } = useAuthContext();
   const isOwnProfile = String(authUuid) === String(uuid);
-  const canViewUsers = UseAccess("Users", "view");
+  const canViewUsers = useAccess("Users", "view");
 
-  const dispatch = useDispatch();
   const { handleLoginAuth } = useAuthHandlers();
 
   const [loading, setLoading] = useState(true);
@@ -79,10 +78,11 @@ const Profile = () => {
   /* -----------------------------
      FETCH USER
   ----------------------------- */
-  const fetchUser = useCallback(async () => {
+  const fetchUser = useCallback(async (signal) => {
     try {
       setLoading(true);
-      const response = await userService.get(uuid);
+      const response = await userService.get(uuid, { signal });
+      if (signal?.aborted) return;
 
       if (response?.data?.status) {
         const user = response.data.data;
@@ -97,18 +97,24 @@ const Profile = () => {
         toast.error(t("toast.user_not_found"));
       }
     } catch (error) {
+      if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
       toast.error(
         error.response?.data?.message ||
         error.message ||
         t("toast.fetch_failed")
       );
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, [uuid, setValue, t]);
 
   useEffect(() => {
-    fetchUser();
+    const controller = new AbortController();
+    fetchUser(controller.signal);
+
+    return () => controller.abort();
   }, [fetchUser]);
 
   /* -----------------------------
@@ -122,7 +128,6 @@ const Profile = () => {
       if (response?.data?.status) {
         if (isOwnProfile) {
           handleLoginAuth(
-            dispatch,
             response.data.data,
             null,
             response.data.data.role

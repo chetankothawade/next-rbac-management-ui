@@ -1,4 +1,5 @@
-// src/components/Sidebar.js
+"use client";
+
 import React, { useState } from "react";
 import SimpleBar from "simplebar-react";
 import {
@@ -13,7 +14,8 @@ import {
   List,
 } from "react-feather";
 import { Collapse, Container, Nav } from "react-bootstrap";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { usePathname } from "next/navigation";
 
 /* ===============================
    Static Sidebar Data (JSON)
@@ -26,14 +28,6 @@ const MENU_LIST = [
     icon: "Home",
     children: [],
   },
-  {
-    id: 2,
-    name: "Invoices",
-    url: "/client/invoice",
-    icon: "FileText",
-    children: [],
-  },
-
 ];
 
 /* ===============================
@@ -69,13 +63,13 @@ const renderIcon = (iconName) => {
 /* ===============================
    Menu Components
 ================================ */
-const SimpleMenuItem = ({ mod, location }) => (
+const SimpleMenuItem = ({ mod, pathname }) => (
   <li className="nav-item">
     <Link
       to={mod.url}
       onClick={closeSidebarOnMobile}
       className={`nav-link menu-link d-flex align-items-center 
-        ${location.pathname.includes(mod.url) ? "active" : ""}`}
+        ${pathname.includes(mod.url) ? "active" : ""}`}
     >
       {renderIcon(mod.icon)}
       <span className="ms-1">{mod.name}</span>
@@ -83,7 +77,7 @@ const SimpleMenuItem = ({ mod, location }) => (
   </li>
 );
 
-const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, location }) => (
+const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, pathname }) => (
   <li className="nav-item">
     <Link
       to="#"
@@ -107,7 +101,7 @@ const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, location }) => (
                 as={Link}
                 to={child.url}
                 onClick={closeSidebarOnMobile}
-                className={location.pathname === child.url ? "active" : ""}
+                className={pathname === child.url ? "active" : ""}
               >
                 {child.name}
               </Nav.Link>
@@ -123,7 +117,7 @@ const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, location }) => (
    Main Sidebar
 ================================ */
 const Sidebar = () => {
-  const location = useLocation();
+  const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState(null);
 
   return (
@@ -148,7 +142,7 @@ const Sidebar = () => {
                   <SimpleMenuItem
                     key={mod.id}
                     mod={mod}
-                    location={location}
+                    pathname={pathname}
                   />
                 ) : (
                   <CollapsibleMenuItem
@@ -156,7 +150,7 @@ const Sidebar = () => {
                     mod={mod}
                     openMenu={openMenu}
                     setOpenMenu={setOpenMenu}
-                    location={location}
+                    pathname={pathname}
                   />
                 )
               )}

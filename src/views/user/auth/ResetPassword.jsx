@@ -1,6 +1,8 @@
+"use client";
+
 import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import http from "../../../utils/http";
 import { motion } from "../../../lib/framer-motion";
@@ -18,12 +20,11 @@ import {
 } from "react-bootstrap";
 
 const ClientResetPassword = () => {
-    const { token: routeToken, email: routeEmail } = useParams();
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
     const [showPassword, setShowPassword] = useState(false);
-    const token = routeToken || searchParams.get("token") || "";
-    const email = routeEmail || searchParams.get("email") || "";
+    const token = searchParams.get("token") || "";
+    const email = searchParams.get("email") || "";
 
     const {
         register,

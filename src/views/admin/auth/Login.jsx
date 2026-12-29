@@ -1,13 +1,12 @@
-// admin/auth/Login.js
+"use client";
+
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { motion } from "../../../lib/framer-motion";
 
 import { useAuthHandlers } from "../../../redux/authHelpers";
-import { fetchModules } from "../../../redux/modulesSlice";
 import { emailPattern } from "../../../utils/helpers";
 import http from "../../../utils/http";
 
@@ -23,7 +22,6 @@ import {
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
-  const dispatch = useDispatch();
   const { handleLogin } = useAuthHandlers();
 
   const {
@@ -69,7 +67,7 @@ const Login = () => {
         toast.success(result.data.message);
         const { user, token } = result.data.data;
 
-        handleLogin(dispatch, user, token, user.role);
+        handleLogin(user, token, user.role);
 
         if (data.remember) {
           localStorage.setItem(
@@ -81,8 +79,6 @@ const Login = () => {
         } else {
           localStorage.removeItem("remembered_admin");
         }
-
-        dispatch(fetchModules());
       }
     } catch (error) {
       if (error.response?.status === 422 && error.response.data.errors) {

@@ -4,15 +4,15 @@ const userService = {
   /**
    * List users with filters & pagination
    */
-  list: (params = {}) => {
-    return http.get("users", { params });
+  list: (params = {}, config = {}) => {
+    return http.get("users", { params, ...config });
   },
 
   /**
    * Get a single user by ID
    */
-  get: (id) => {
-    return http.get(`users/${id}`);
+  get: (id, config = {}) => {
+    return http.get(`users/${id}`, config);
   },
 
   /**

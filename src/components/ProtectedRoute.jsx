@@ -1,7 +1,8 @@
-//src/components/ProtectedRoute.jsx
-//ProtectedRoute with role, permission, and roleModules checks
-import React, { useEffect, useMemo } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+"use client";
+
+import React, { useEffect } from "react";
+import { Navigate } from "react-router-dom";
+import { usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import Loader from "../components/Loader";
 import { fetchAccess } from "../redux/accessSlice";
@@ -15,25 +16,26 @@ const ProtectedRoute = ({
   allowedRoles = null,
 }) => {
   const dispatch = useDispatch();
-  const location = useLocation();
+  const pathname = usePathname();
+  const isClient = /^\/client(\/|$)/.test(pathname);
 
-  const auth = useSelector((state) => state.auth);
-  const access = useSelector((state) => state.access);
-
-  const isClient = useMemo(
-    () => /^\/client(\/|$)/.test(location.pathname),
-    [location.pathname]
+  const userData = useSelector((state) =>
+    isClient ? state.auth.user : state.auth.admin
   );
+  const list = useSelector((state) => state.access.list);
+  const roleModules = useSelector((state) => state.access.roleModules);
+  const loading = useSelector((state) => state.access.loading);
+  const loaded = useSelector((state) => state.access.loaded);
+  const error = useSelector((state) => state.access.error);
 
-  const userData = isClient ? auth.user : auth.admin;
+  const userUuid = userData?.user?.uuid;
   const userRole = userData?.role || userData?.user?.role;
-  const { list, roleModules, loading, loaded, error } = access;
 
   useEffect(() => {
-    if (userData?.user?.uuid && !loading && !loaded) {
-      dispatch(fetchAccess(userData.user.uuid));
+    if (userUuid && !loading && !loaded) {
+      dispatch(fetchAccess(userUuid));
     }
-  }, [dispatch, userData?.user?.uuid, loaded, loading]);
+  }, [dispatch, userUuid, loaded, loading]);
 
   if (allowedRoles?.length) {
     if (!allowedRoles.includes(userRole)) {
@@ -46,17 +48,14 @@ const ProtectedRoute = ({
 
   if (error) return <Navigate to="/forbidden" replace />;
 
-  // Super/system admin bypass
   if (SUPER_ADMIN_ROLES.includes(userRole)) {
     return element;
   }
 
-  // ROLE CHECK FIRST
   if (!roleModules?.includes(module)) {
     return <Navigate to="/forbidden" replace />;
   }
 
-  // USER PERMISSION CHECK
   const hasPermission = list?.[module]?.includes(permission);
 
   if (!hasPermission) {

@@ -1,7 +1,9 @@
-"use client";
-
 import RegisterSuccess from "@/src/views/admin/auth/RegisterSuccess";
 import AdminPublicPage from "@/components/routing/AdminPublicPage";
+
+export const metadata = {
+  title: "Registration Successful | NACK",
+};
 
 export default function RegisterSuccessPage() {
   return (

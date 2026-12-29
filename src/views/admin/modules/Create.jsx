@@ -1,4 +1,4 @@
-// src/pages/module/Create.js
+"use client";
 
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -9,23 +9,12 @@ import * as FeatherIcons from "react-feather";
 import LayoutWrapper from "../components/LayoutWrapper";
 import moduleService from "../../../services/moduleService";
 
-import {
-  Row,
-  Col,
-  Card,
-  Form,
-  Button,
-  Spinner,
-  Collapse,
-} from "react-bootstrap";
-
-import { SkeletonLayout, SkeletonForm } from "../../../components/Skeleton";
+import { Row, Col, Card, Form, Button, Spinner, Collapse } from "react-bootstrap";
 import iconNames from "../../../utils/reactFeatherIcons.json";
 
 const ModuleCreate = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [loading, setLoading] = useState(true);
   const [modules, setModules] = useState([]);
 
   const parentIdFromUrl = Number(searchParams.get("parentId") || 0);
@@ -57,25 +46,24 @@ const ModuleCreate = () => {
     return <IconComponent size={16} />;
   };
 
-  // Skeleton loading behavior
-  useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 300);
-    return () => clearTimeout(t);
-  }, []);
-
   // Fetch modules for parent dropdown
   useEffect(() => {
+    const controller = new AbortController();
+
     const loadModules = async () => {
       try {
-        const res = await moduleService.getList();
-        if (res?.data?.status) {
+        const res = await moduleService.getList({ signal: controller.signal });
+        if (!controller.signal.aborted && res?.data?.status) {
           setModules(res?.data?.data || []);
         }
-      } catch {
+      } catch (error) {
+        if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
         toast.error("Failed to load modules");
       }
     };
+
     loadModules();
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
@@ -83,7 +71,7 @@ const ModuleCreate = () => {
       setValue("is_sub_module", "Y");
       setValue("parent_id", String(parentIdFromUrl), { shouldValidate: true });
     }
-  }, [parentIdFromUrl, setValue, modules]);
+  }, [parentIdFromUrl, setValue]);
 
   // Submit Handler
   const saveModule = async (formData) => {
@@ -120,14 +108,8 @@ const ModuleCreate = () => {
 
   return (
     <LayoutWrapper title="Create Module">
-      {loading ? (
-        <SkeletonLayout>
-          <SkeletonForm fields={7} />
-        </SkeletonLayout>
-      ) : (
-        <>
-          {/* Header */}
-          <Row>
+      {/* Header */}
+      <Row>
             <Col>
               <div className="page-title-box d-flex align-items-center justify-content-between">
                 <h4 className="mb-0">
@@ -387,8 +369,6 @@ const ModuleCreate = () => {
               </Col>
             </Row>
           </Form>
-        </>
-      )}
     </LayoutWrapper>
   );
 };

@@ -1,13 +1,12 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { Provider } from "react-redux";
 import { Toaster } from "react-hot-toast";
 
 import store from "@/src/redux/store";
 import { initAuth } from "@/src/redux/authSlice";
 import { setupAxiosInterceptors } from "@/src/utils/setupAxiosInterceptors";
-import Loader from "@/src/components/Loader";
 import "@/src/i18n";
 
 let initialized = false;
@@ -31,7 +30,7 @@ export default function AppProviders({ children }) {
     <Provider store={store}>
       <Bootstrapper />
       <Toaster position="top-center" reverseOrder={false} />
-      <Suspense fallback={<Loader />}>{children}</Suspense>
+      {children}
     </Provider>
   );
 }

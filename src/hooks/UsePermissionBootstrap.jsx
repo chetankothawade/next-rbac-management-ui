@@ -10,19 +10,29 @@ export default function usePermissionBootstrap({
   token,
   userUuid,
   modulesLoaded,
+  modulesLoading,
   accessLoaded,
+  accessLoading,
 }) {
   const dispatch = useDispatch();
 
   useEffect(() => {
     if (!token) return;
 
-    if (!modulesLoaded) {
+    if (!modulesLoaded && !modulesLoading) {
       dispatch(fetchModules());
     }
 
-    if (userUuid && !accessLoaded) {
+    if (userUuid && !accessLoaded && !accessLoading) {
       dispatch(fetchAccess(userUuid));
     }
-  }, [accessLoaded, dispatch, modulesLoaded, token, userUuid]);
+  }, [
+    accessLoaded,
+    accessLoading,
+    dispatch,
+    modulesLoaded,
+    modulesLoading,
+    token,
+    userUuid,
+  ]);
 }

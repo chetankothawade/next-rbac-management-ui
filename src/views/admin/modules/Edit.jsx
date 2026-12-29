@@ -1,5 +1,6 @@
-// src/pages/module/Edit.js
-import { useEffect, useState, useCallback } from "react";
+"use client";
+
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -58,46 +59,61 @@ const EditModule = () => {
     return <IconComponent size={16} />;
   };
 
-  /** Fetch modules for parent dropdown */
-  const fetchModules = useCallback(async () => {
-    try {
-      const response = await moduleService.getList();
-      if (response?.data?.status) {
-        setModules(response?.data?.data || []);
-      }
-    } catch {
-      toast.error("Failed to load modules");
-    }
-  }, []);
-
-  /** Fetch module details */
-  const fetchModule = useCallback(async () => {
-    try {
-      const response = await moduleService.get(uuid);
-
-      if (!response?.data?.status) {
-        toast.error("Module not found");
-        return navigate("/module");
-      }
-
-      const m = response.data.data;
-      ["name", "url", "icon", "seq_no", "is_permission", "is_sub_module"].forEach((field) =>
-        setValue(field, m[field])
-      );
-      setValue("parent_id", m.parent_id ?? 0);
-      setValue("status", m.status || "active");
-
-    } catch {
-      toast.error("Failed to fetch module data");
-    } finally {
-      setLoading(false);
-    }
-  }, [uuid, navigate, setValue]);
-
+  /** Fetch parent list and module details together */
   useEffect(() => {
-    fetchModules();
-    fetchModule();
-  }, [fetchModules, fetchModule]);
+    const controller = new AbortController();
+
+    const loadData = async () => {
+      try {
+        const [listResult, detailResult] = await Promise.allSettled([
+          moduleService.getList({ signal: controller.signal }),
+          moduleService.get(uuid, { signal: controller.signal }),
+        ]);
+
+        if (controller.signal.aborted) return;
+
+        if (
+          listResult.status === "fulfilled" &&
+          listResult.value?.data?.status
+        ) {
+          setModules(listResult.value.data.data || []);
+        } else if (listResult.status === "rejected") {
+          toast.error("Failed to load modules");
+        }
+
+        if (detailResult.status === "fulfilled") {
+          const response = detailResult.value;
+          if (!response?.data?.status) {
+            toast.error("Module not found");
+            navigate("/module");
+            return;
+          }
+
+          const m = response.data.data;
+          [
+            "name",
+            "url",
+            "icon",
+            "seq_no",
+            "is_permission",
+            "is_sub_module",
+          ].forEach((field) => setValue(field, m[field]));
+          setValue("parent_id", m.parent_id ?? 0);
+          setValue("status", m.status || "active");
+        } else {
+          toast.error("Failed to fetch module data");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadData();
+
+    return () => controller.abort();
+  }, [uuid, navigate, setValue]);
 
   /** Update Module */
   const updateModule = async (formData) => {

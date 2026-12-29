@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useState, useCallback } from "react";
 import { Link, useSearchParams, useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -15,10 +17,10 @@ import { SkeletonLayout, SkeletonTable } from "../../../components/Skeleton";
 import moduleService from "../../../services/moduleService";
 
 // Hooks
-import UsePagination from "../../../hooks/UsePagination";
-import UseSearchTable from "../../../hooks/UseSearchTable";
-import UseSortableTable from "../../../hooks/UseSortableTable";
-import UseAccess from "../../../hooks/UseAccess";
+import usePagination from "../../../hooks/usePagination";
+import useSearchTable from "../../../hooks/useSearchTable";
+import useSortableTable from "../../../hooks/useSortableTable";
+import useAccess from "../../../hooks/useAccess";
 
 const ModuleList = () => {
 
@@ -42,23 +44,23 @@ const ModuleList = () => {
     const initialSortedBy = searchParams.get("sortedBy") || "desc";
 
     /* ----------------- Hooks ----------------- */
-    const { page, setPage, handlePageClick } = UsePagination(initialPage);
-    const { search, setSearch, debouncedSearch } = UseSearchTable(800, initialSearch);
+    const { page, setPage, handlePageClick } = usePagination(initialPage);
+    const { search, setSearch, debouncedSearch } = useSearchTable(800, initialSearch);
     const { sortedField, sortedBy, handleSortByColumn, renderSortingIcon } =
-        UseSortableTable(initialSortedField, initialSortedBy, setPage);
+        useSortableTable(initialSortedField, initialSortedBy, setPage);
 
     /* ----------------- Permissions ----------------- */
-    const canCreate = UseAccess("Modules", "create");
-    const canEdit = UseAccess("Modules", "edit");
-    const canDelete = UseAccess("Modules", "delete");
-    const canStatus = UseAccess("Modules", "status");
-    const canView = UseAccess("Modules", "view");
+    const canCreate = useAccess("Modules", "create");
+    const canEdit = useAccess("Modules", "edit");
+    const canDelete = useAccess("Modules", "delete");
+    const canStatus = useAccess("Modules", "status");
+    const canView = useAccess("Modules", "view");
 
 
     /* ---------------------------------------------------------
        FETCH MODULES  (SERVICE)
     --------------------------------------------------------- */
-    const fetchModules = useCallback(async () => {
+    const fetchModules = useCallback(async (signal) => {
         setLoading(true);
 
         try {
@@ -69,7 +71,8 @@ const ModuleList = () => {
                 sortedBy,
             };
 
-            const response = await moduleService.list(parentId, params);
+            const response = await moduleService.list(parentId, params, { signal });
+            if (signal?.aborted) return;
 
             if (response?.data?.status) {
                 const { data = [], pagination: pag = {} } = response.data;
@@ -83,28 +86,34 @@ const ModuleList = () => {
             }
 
         } catch (error) {
+            if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
             toast.error(error.response?.data?.message || "Failed to fetch modules");
         } finally {
-            setLoading(false);
+            if (!signal?.aborted) {
+                setLoading(false);
+            }
         }
     }, [page, debouncedSearch, sortedField, sortedBy, parentId]);
 
     useEffect(() => {
-        fetchModules();
+        const controller = new AbortController();
+        fetchModules(controller.signal);
+
+        return () => controller.abort();
     }, [fetchModules]);
 
     /* ----------------- Sync URL With Params ----------------- */
     useEffect(() => {
-        setSearchParams(
-            {
-                page,
-                search: debouncedSearch,
-                sortedField,
-                sortedBy,
-            },
-            { replace: true }
-        );
-    }, [page, debouncedSearch, sortedField, sortedBy, setSearchParams]);
+        const nextParams = new URLSearchParams();
+        nextParams.set("page", String(page));
+        if (debouncedSearch) nextParams.set("search", debouncedSearch);
+        nextParams.set("sortedField", sortedField);
+        nextParams.set("sortedBy", sortedBy);
+
+        if (nextParams.toString() !== searchParams.toString()) {
+            setSearchParams(nextParams, { replace: true });
+        }
+    }, [page, debouncedSearch, sortedField, sortedBy, searchParams, setSearchParams]);
 
 
     /* ---------------------------------------------------------

@@ -1,9 +1,8 @@
-// src/views/admin/components/LayoutWrapper.jsx
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import { useSelector } from "react-redux";
-import { useLocation } from "react-router-dom";
+import { usePathname } from "next/navigation";
 
 import Header from "./Header";
 import Sidebar from "./Sidebar";
@@ -11,25 +10,23 @@ import Footer from "../../../components/layout/Footer";
 import Loader from "../../../components/Loader";
 import RightSidebar from "../../../components/layout/RightSidebar";
 
-import useHeaderShadow from "../../../hooks/UseHeaderShadow";
-import useLayoutTheme from "../../../hooks/UseLayoutTheme";
-import usePermissionBootstrap from "../../../hooks/UsePermissionBootstrap";
-import useSidebarDismiss from "../../../hooks/UseSidebarDismiss";
+import useHeaderShadow from "../../../hooks/useHeaderShadow";
+import useLayoutTheme from "../../../hooks/useLayoutTheme";
+import usePermissionBootstrap from "../../../hooks/usePermissionBootstrap";
+import useSidebarDismiss from "../../../hooks/useSidebarDismiss";
 
 const LayoutWrapper = ({ children, loading = false }) => {
-  const location = useLocation();
+  const pathname = usePathname();
+  const isClient = /^\/client(\/|$)/.test(pathname);
 
-  const authAdmin = useSelector((state) => state.auth.admin);
-  const authUser = useSelector((state) => state.auth.user);
-  const modulesLoaded = useSelector((state) => state.modules.loaded);
-  const accessLoaded = useSelector((state) => state.access.loaded);
-
-  const isClient = useMemo(
-    () => /^\/client(\/|$)/.test(location.pathname),
-    [location.pathname]
+  const userData = useSelector((state) =>
+    isClient ? state.auth.user : state.auth.admin
   );
+  const modulesLoaded = useSelector((state) => state.modules.loaded);
+  const modulesLoading = useSelector((state) => state.modules.loading);
+  const accessLoaded = useSelector((state) => state.access.loaded);
+  const accessLoading = useSelector((state) => state.access.loading);
 
-  const userData = isClient ? authUser : authAdmin;
   const token = userData?.token;
   const userUuid = userData?.user?.uuid;
 
@@ -40,10 +37,12 @@ const LayoutWrapper = ({ children, loading = false }) => {
     token,
     userUuid,
     modulesLoaded,
+    modulesLoading,
     accessLoaded,
+    accessLoading,
   });
 
-  useSidebarDismiss(location.pathname);
+  useSidebarDismiss(pathname);
 
   return (
     <>

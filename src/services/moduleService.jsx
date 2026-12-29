@@ -4,20 +4,20 @@ const moduleService = {
     /* -------------------------------------------------------------
        LIST MODULES  (with optional parentId)
        ------------------------------------------------------------- */
-    list: (parentId = null, params = {}) => {
+    list: (parentId = null, params = {}, config = {}) => {
         const queryParams = new URLSearchParams({
             ...params,
             ...(parentId ? { parent_id: parentId } : {}),
         });
 
-        return http.get(`modules?${queryParams.toString()}`);
+        return http.get(`modules?${queryParams.toString()}`, config);
     },
 
     /* -------------------------------------------------------------
        GET SINGLE MODULE
        ------------------------------------------------------------- */
-    get: (id) => {
-        return http.get(`modules/${id}`);
+    get: (id, config = {}) => {
+        return http.get(`modules/${id}`, config);
     },
 
     /* -------------------------------------------------------------
@@ -51,8 +51,8 @@ const moduleService = {
     /* -------------------------------------------------------------
       GET  MODULE LIST
       ------------------------------------------------------------- */
-    getList: () => {
-        return http.get("modules/module/getList/");
+    getList: (config = {}) => {
+        return http.get("modules/module/getList/", config);
     },
 
 };

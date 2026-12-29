@@ -1,4 +1,5 @@
-// src/pages/admin/users/View.js
+"use client";
+
 import { useEffect, useState, useCallback } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -23,10 +24,11 @@ const View = () => {
   /* -----------------------------
      FETCH USER
   ----------------------------- */
-  const fetchUser = useCallback(async () => {
+  const fetchUser = useCallback(async (signal) => {
     try {
       setLoading(true);
-      const response = await userService.get(uuid);
+      const response = await userService.get(uuid, { signal });
+      if (signal?.aborted) return;
 
       if (response?.data?.status) {
         setUser(response.data.data);
@@ -34,18 +36,24 @@ const View = () => {
         throw new Error();
       }
     } catch (error) {
+      if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
       toast.error(
         error.response?.data?.message ||
           error.message ||
           t("toast.fetch_failed")
       );
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, [uuid, t]);
 
   useEffect(() => {
-    fetchUser();
+    const controller = new AbortController();
+    fetchUser(controller.signal);
+
+    return () => controller.abort();
   }, [fetchUser]);
 
   return (

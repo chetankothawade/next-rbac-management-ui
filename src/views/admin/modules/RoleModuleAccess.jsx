@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Row, Col, Card, Table, Form } from "react-bootstrap";
@@ -15,10 +17,11 @@ const ModuleAccess = () => {
   /* -------------------------------------------------------------------------- */
   /*                              Fetch Matrix                                  */
   /* -------------------------------------------------------------------------- */
-  const fetchMatrix = useCallback(async () => {
+  const fetchMatrix = useCallback(async (signal) => {
     try {
       setLoading(true);
-      const { data } = await http.get("role-modules/matrix");
+      const { data } = await http.get("role-modules/matrix", { signal });
+      if (signal?.aborted) return;
       const payload = data?.data;
 
       if (data?.status && payload) {
@@ -29,15 +32,21 @@ const ModuleAccess = () => {
         setModules([]);
         toast.error(data?.message || "Failed to load permission matrix");
       }
-    } catch {
+    } catch (error) {
+      if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
       toast.error("Failed to load permission matrix");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    fetchMatrix();
+    const controller = new AbortController();
+    fetchMatrix(controller.signal);
+
+    return () => controller.abort();
   }, [fetchMatrix]);
 
   /* -------------------------------------------------------------------------- */

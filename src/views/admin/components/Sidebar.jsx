@@ -1,9 +1,11 @@
-// src/components/Sidebar.js
+"use client";
+
 import React, { useState } from 'react';
 import SimpleBar from 'simplebar-react';
 import * as FeatherIcons from 'react-feather';
 import { Collapse, Container, Nav } from 'react-bootstrap';
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import SidebarSkeleton from "../../../components/Skeleton/SidebarSkeleton";
 import iconNames from "../../../utils/reactFeatherIcons.json";
@@ -27,13 +29,13 @@ const renderIcon = (iconName) => {
 };
 
 // Simple Menu Item Component (SRP: Handles simple menu rendering)
-const SimpleMenuItem = ({ mod, location }) => (
+const SimpleMenuItem = ({ mod, pathname }) => (
   <li className="nav-item">
     <Link
       to={mod.url}
       onClick={closeSidebarOnMobile}
       className={`nav-link menu-link d-flex align-items-center 
-      ${location.pathname.includes(mod.url) ? "active" : ""}`}
+      ${pathname.includes(mod.url) ? "active" : ""}`}
     >
       {renderIcon(mod.icon)}
       <span className="ms-1">{mod.name}</span>
@@ -42,7 +44,7 @@ const SimpleMenuItem = ({ mod, location }) => (
 );
 
 // Collapsible Menu Item Component (SRP: Handles collapsible menu rendering)
-const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, location }) => (
+const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, pathname }) => (
   <li className="nav-item">
     <Link
       to="#"
@@ -68,7 +70,7 @@ const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, location }) => (
                 as={Link}
                 onClick={closeSidebarOnMobile}
                 to={child.url}
-                className={location.pathname === child.url ? "active" : ""}
+                className={pathname === child.url ? "active" : ""}
               >
                 {child.name}
               </Nav.Link>
@@ -82,9 +84,10 @@ const CollapsibleMenuItem = ({ mod, openMenu, setOpenMenu, location }) => (
 
 // Main Sidebar Component (SRP: Orchestrates the sidebar layout and state)
 const Sidebar = () => {
-  const location = useLocation();
+  const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState(null);
-  const { list, loading } = useSelector((state) => state.modules);
+  const list = useSelector((state) => state.modules.list);
+  const loading = useSelector((state) => state.modules.loading);
 
   return (
     <>
@@ -109,7 +112,7 @@ const Sidebar = () => {
                 {list.map((mod) => {
                   // Strategy Pattern: Choose rendering strategy based on menu type
                   if (!mod.children || mod.children.length === 0) {
-                    return <SimpleMenuItem key={mod.id} mod={mod} location={location} />;
+                    return <SimpleMenuItem key={mod.id} mod={mod} pathname={pathname} />;
                   } else {
                     return (
                       <CollapsibleMenuItem
@@ -117,7 +120,7 @@ const Sidebar = () => {
                         mod={mod}
                         openMenu={openMenu}
                         setOpenMenu={setOpenMenu}
-                        location={location}
+                        pathname={pathname}
                       />
                     );
                   }

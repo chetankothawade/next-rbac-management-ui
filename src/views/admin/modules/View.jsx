@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState, useCallback } from "react";
 import { Link, useParams, useSearchParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -18,10 +20,11 @@ const ViewModule = () => {
   const [module, setModule] = useState(null);
 
   /** Fetch Module Details */
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (signal) => {
     try {
       setLoading(true);
-      const response = await moduleService.get(uuid);
+      const response = await moduleService.get(uuid, { signal });
+      if (signal?.aborted) return;
 
       if (response?.data?.status && response.data.data) {
         setModule(response.data.data);
@@ -30,15 +33,21 @@ const ViewModule = () => {
         navigate("/module");
       }
     } catch (error) {
+      if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
       const errorMessage = error.response?.data?.message || error.message || "Something went wrong while fetching module.";
       toast.error(errorMessage);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, [uuid, navigate]);
 
   useEffect(() => {
-    fetchData();
+    const controller = new AbortController();
+    fetchData(controller.signal);
+
+    return () => controller.abort();
   }, [fetchData]);
 
   return (

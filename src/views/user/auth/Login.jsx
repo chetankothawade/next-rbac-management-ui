@@ -1,7 +1,8 @@
+"use client";
+
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { motion } from "../../../lib/framer-motion";
 import http from "../../../utils/http";
@@ -23,7 +24,6 @@ import {
 const ClientLogin = () => {
 
   const [showPassword, setShowPassword] = useState(false);
-  const dispatch = useDispatch();
   const { handleLogin } = useAuthHandlers();
 
   const {
@@ -71,7 +71,7 @@ const ClientLogin = () => {
         toast.success(result.data.message);
 
         const { user, token } = result.data.data;
-        handleLogin(dispatch, user, token, 'user');
+        handleLogin(user, token, 'user');
 
         if (data.remember) {
           localStorage.setItem(

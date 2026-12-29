@@ -1,8 +1,8 @@
-// src/components/Header.jsx
+"use client";
+
 import React, { useCallback } from "react";
 import { Dropdown } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import { useDispatch } from "react-redux";
 
 import { useAuthHandlers } from "../../../redux/authHelpers";
 import { useAuthContext } from "../../../redux/hooks/useAuthContext";
@@ -12,7 +12,6 @@ import { formatString } from "../../../utils/helpers";
 import LightDark from "../../../components/layout/LightDark";
 
 const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
-  const dispatch = useDispatch();
   const { handleLogout } = useAuthHandlers();
 
   /** 🔐 Auth Context */
@@ -31,11 +30,11 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
   const onLogout = useCallback(async () => {
     try {
       const response = await http.post("logout", { role: authType });
-      handleLogout(dispatch, response, authType);
+      handleLogout(response, authType);
     } catch (error) {
       console.error("Logout error:", error);
     }
-  }, [dispatch, handleLogout, authType]);
+  }, [handleLogout, authType]);
 
   /**
    * Toggle sidebar

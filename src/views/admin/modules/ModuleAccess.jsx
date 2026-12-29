@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Row, Col, Card, Form, Table, Button } from "react-bootstrap";
@@ -28,20 +30,25 @@ const ModuleAccess = () => {
   /* -------------------------------------------------------------------------- */
   /*              Fetch Modules + Permissions For Selected User                 */
   /* -------------------------------------------------------------------------- */
-  const fetchModules = useCallback(async (userUuid) => {
-
+  const fetchModules = useCallback(async (userUuid, signal) => {
     try {
       setLoadingModules(true);
-      const { data } = await http.get(`user-permissions/${userUuid}/getAll`);
+      const { data } = await http.get(`user-permissions/${userUuid}/getAll`, {
+        signal,
+      });
+      if (signal?.aborted) return;
 
       if (data?.status) {
         setModules(data.data.modules || []);
         setUserPermissions(data.data.userPermissions || []);
       }
-    } catch {
+    } catch (error) {
+      if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
       toast.error("Failed to load modules");
     } finally {
-      setLoadingModules(false);
+      if (!signal?.aborted) {
+        setLoadingModules(false);
+      }
     }
   }, []);
 
@@ -49,26 +56,35 @@ const ModuleAccess = () => {
   /*                               Fetch Users List                             */
   /* -------------------------------------------------------------------------- */
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchUsers = async () => {
       try {
-        const { data } = await http.get("users/getList");
+        const { data } = await http.get("users/getList", {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
 
         if (data?.status) {
           setUsers(data.data || []);
 
           if (uuid && data.data.some((u) => u.uuid === uuid)) {
             setSelectedUser(uuid);
-            fetchModules(uuid);
+            fetchModules(uuid, controller.signal);
           }
         }
-      } catch {
+      } catch (error) {
+        if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
         toast.error("Failed to load users");
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoadingUsers(false);
+        }
       }
-
-      setLoadingUsers(false);
     };
 
     fetchUsers();
+    return () => controller.abort();
   }, [uuid, fetchModules]);
 
 
@@ -116,10 +132,14 @@ const ModuleAccess = () => {
     [modules]
   );
 
-  const userOptions = users.map((u) => ({
-    value: u.uuid,
-    label: u.name
-  }));
+  const userOptions = useMemo(
+    () =>
+      users.map((u) => ({
+        value: u.uuid,
+        label: u.name,
+      })),
+    [users]
+  );
   /* -------------------------------------------------------------------------- */
   /*                                  Render                                    */
   /* -------------------------------------------------------------------------- */

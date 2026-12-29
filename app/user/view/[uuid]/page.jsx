@@ -1,12 +1,18 @@
-"use client";
-
+import { Suspense } from "react";
 import View from "@/src/views/admin/users/View";
 import AdminProtectedPage from "@/components/routing/AdminProtectedPage";
+import Loader from "@/src/components/Loader";
+
+export const metadata = {
+  title: "View User | NACK",
+};
 
 export default function UserViewPage() {
   return (
     <AdminProtectedPage module="Users" permission="view">
-      <View />
+      <Suspense fallback={<Loader />}>
+        <View />
+      </Suspense>
     </AdminProtectedPage>
   );
 }

@@ -1,5 +1,6 @@
-// src/views/admin/users/Create.jsx
-import { useEffect, useRef, useState } from "react";
+"use client";
+
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -17,22 +18,14 @@ import {
 
 import { Form, Button, Card, Row, Col, Spinner } from "react-bootstrap";
 
-import {
-  SkeletonLayout,
-  SkeletonForm,
-} from "../../../components/Skeleton";
-
 const Create = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(true);
   const redirectTimerRef = useRef(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 300);
     return () => {
-      clearTimeout(timer);
       if (redirectTimerRef.current) {
         clearTimeout(redirectTimerRef.current);
       }
@@ -84,14 +77,8 @@ const Create = () => {
 
   return (
     <LayoutWrapper>
-      {loading ? (
-        <SkeletonLayout>
-          <SkeletonForm fields={7} />
-        </SkeletonLayout>
-      ) : (
-        <>
-          {/* PAGE TITLE */}
-          <Row>
+      {/* PAGE TITLE */}
+      <Row>
             <Col>
               <div className="page-title-box d-sm-flex align-items-center justify-content-between">
                 <h4 className="mb-0">{t("user.create_title")}</h4>
@@ -265,8 +252,6 @@ const Create = () => {
               </Col>
             </Row>
           </Form>
-        </>
-      )}
     </LayoutWrapper>
   );
 };

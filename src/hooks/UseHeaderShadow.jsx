@@ -7,12 +7,15 @@ export default function useHeaderShadow() {
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollTop = document.documentElement.scrollTop;
+      const scrollTop =
+        window.scrollY || document.documentElement.scrollTop || 0;
       setHeaderClass(scrollTop > 50 ? "topbar-shadow" : "");
     };
 
-    window.addEventListener("scroll", handleScroll, true);
-    return () => window.removeEventListener("scroll", handleScroll, true);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return headerClass;

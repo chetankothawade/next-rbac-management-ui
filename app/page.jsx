@@ -1,12 +1,5 @@
-"use client";
-
-import Dashboard from "@/src/views/admin/dashboard/Dashboard";
-import AdminPrivatePage from "@/components/routing/AdminPrivatePage";
+import { redirect } from "next/navigation";
 
 export default function HomePage() {
-  return (
-    <AdminPrivatePage>
-      <Dashboard />
-    </AdminPrivatePage>
-  );
+  redirect("/dashboard");
 }

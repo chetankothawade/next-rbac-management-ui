@@ -53,22 +53,6 @@ export function useNavigate() {
   );
 }
 
-export function useLocation() {
-  const pathname = usePathname();
-  const searchParams = useNextSearchParams();
-  const search = searchParams.toString();
-
-  return useMemo(
-    () => ({
-      pathname,
-      search: search ? `?${search}` : "",
-      hash: "",
-      key: pathname,
-    }),
-    [pathname, search]
-  );
-}
-
 export function useParams() {
   return useNextParams();
 }

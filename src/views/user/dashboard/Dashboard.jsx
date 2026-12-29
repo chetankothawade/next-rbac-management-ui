@@ -5,9 +5,10 @@
  * top clients, and currency-based summaries.
  */
 
+"use client";
+
 import React, { useEffect, useState, useCallback } from "react";
-import { Card, Row, Col, Button, Table, Form, Spinner, InputGroup, Badge } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import { Card, Row, Col, Table, Form, Spinner, InputGroup, Badge } from "react-bootstrap";
 import CountUp from "react-countup";
 import toast from "react-hot-toast";
 
@@ -76,14 +77,14 @@ const Dashboard = () => {
   /* -----------------------------------------------------------
    * Fetch Currency List
    * --------------------------------------------------------- */
-  const fetchCurrencies = useCallback(async () => {
+  const fetchCurrencies = useCallback(async (signal) => {
     try {
       setCurrencyLoading(true);
 
-      const res = await dashboardService.currencyList();
+      const res = await dashboardService.currencyList({ signal });
       const list = res?.data?.data ?? [];
 
-      if (!list.length) return;
+      if (signal?.aborted || !list.length) return;
 
       setCurrencies(list);
 
@@ -94,21 +95,28 @@ const Dashboard = () => {
         list[0];
 
       setSelectedCurrency(defaultCurrency);
-    } catch {
+    } catch (error) {
+      if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
       toast.error("Failed to load currencies");
     } finally {
-      setCurrencyLoading(false);
+      if (!signal?.aborted) {
+        setCurrencyLoading(false);
+      }
     }
   }, []);
 
   /* -----------------------------------------------------------
    * Fetch Dashboard Summary
    * --------------------------------------------------------- */
-  const loadDashboard = useCallback(async (currencyCode) => {
+  const loadDashboard = useCallback(async (currencyCode, signal) => {
     try {
       setLoading(true);
 
-      const res = await dashboardService.getSummary({ currency: currencyCode, userUuid: authUuid });
+      const res = await dashboardService.getSummary(
+        { currency: currencyCode, userUuid: authUuid },
+        { signal }
+      );
+      if (signal?.aborted) return;
       const d = res?.data.data ?? {};
 
       setStats({
@@ -147,10 +155,13 @@ const Dashboard = () => {
         }))
       );
 
-    } catch {
+    } catch (error) {
+      if (error?.name === "CanceledError" || error?.code === "ERR_CANCELED") return;
       toast.error("Failed to load dashboard");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, [authUuid]);
 
@@ -158,25 +169,19 @@ const Dashboard = () => {
    * Initial Load
    * --------------------------------------------------------- */
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
+    fetchCurrencies(controller.signal);
 
-    const init = async () => {
-      if (active) {
-        await fetchCurrencies();
-      }
-    };
-
-    init();
-
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, [fetchCurrencies]);
 
   useEffect(() => {
-    if (selectedCurrency?.currency_code) {
-      loadDashboard(selectedCurrency.currency_code);
-    }
+    if (!selectedCurrency?.currency_code) return;
+
+    const controller = new AbortController();
+    loadDashboard(selectedCurrency.currency_code, controller.signal);
+
+    return () => controller.abort();
   }, [selectedCurrency, loadDashboard]);
 
 
@@ -396,14 +401,6 @@ const Dashboard = () => {
                   <Card.Title as="h2" className="h6 text-muted">
                     Recent Invoices
                   </Card.Title>
-                  <Button
-                    as={Link}
-                    to="/client/invoice"
-                    size="sm"
-                    variant="outline-primary"
-                  >
-                    View All
-                  </Button>
                 </div>
 
                 <div className="table-responsive table-card">
@@ -414,13 +411,12 @@ const Dashboard = () => {
                         <th>Amount</th>
                         <th>Due Date</th>
                         <th>Status</th>
-                        <th>Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       {recentInvoices.length === 0 ? (
                         <tr>
-                          <td colSpan={5}>
+                          <td colSpan={4}>
                             <div className="text-center text-muted py-4">
                               No recent invoices found
                             </div>
@@ -435,16 +431,6 @@ const Dashboard = () => {
                             </td>
                             <td>{formatDateDDMMYYYY(inv.dueDate)}</td>
                             <td>{renderStatusBadge(inv.status)}</td>
-                            <td>
-                              <Button
-                                as={Link}
-                                to={`/client/invoice/view/${inv.id}`}
-                                size="sm"
-                                variant="link"
-                              >
-                                View
-                              </Button>
-                            </td>
                           </tr>
                         ))
                       )}
@@ -510,15 +496,6 @@ const Dashboard = () => {
                   </Table>
                 )}
               </Card.Body>
-
-              {/* Footer */}
-              {upcomingInvoices?.length > 0 && (
-                <Card.Footer className="text-center bg-light">
-                  <Link to="/client/invoice?status=new" className="fw-medium">
-                    View All Upcoming Invoices →
-                  </Link>
-                </Card.Footer>
-              )}
             </Card>
 
 

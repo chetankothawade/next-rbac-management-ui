@@ -57,7 +57,7 @@ const View = () => {
   }, [fetchUser]);
 
   return (
-    <LayoutWrapper title={t("user.view_title")}>
+    <LayoutWrapper>
       {loading ? (
         <SkeletonLayout>
           <SkeletonDetails fields={9} />

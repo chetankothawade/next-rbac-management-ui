@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
@@ -22,15 +22,13 @@ const Create = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const redirectTimerRef = useRef(null);
+  const [redirectPath, setRedirectPath] = useState(null);
 
   useEffect(() => {
-    return () => {
-      if (redirectTimerRef.current) {
-        clearTimeout(redirectTimerRef.current);
-      }
-    };
-  }, []);
+    if (!redirectPath) return;
+    const timer = setTimeout(() => navigate(redirectPath), 500);
+    return () => clearTimeout(timer);
+  }, [redirectPath, navigate]);
 
   const {
     register,
@@ -38,7 +36,6 @@ const Create = () => {
     handleSubmit,
     setError,
     clearErrors,
-    watch,
     reset,
     formState: { errors, isSubmitting, touchedFields },
   } = useForm({
@@ -49,7 +46,7 @@ const Create = () => {
     },
   });
 
-  const password = watch("password");
+  const password = useWatch({ control, name: "password" });
 
   /* -----------------------------
      CREATE USER
@@ -61,7 +58,7 @@ const Create = () => {
       if (response?.data?.status) {
         toast.success(t("toast.user_created"));
         reset();
-        redirectTimerRef.current = setTimeout(() => navigate("/user"), 500);
+        setRedirectPath("/user");
       }
     } catch (error) {
       if (error.response?.status === 422) {

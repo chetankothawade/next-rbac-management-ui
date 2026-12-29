@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import NextLink from "next/link";
 import {
   useParams as useNextParams,
@@ -8,6 +8,7 @@ import {
   useRouter,
   useSearchParams as useNextSearchParams,
 } from "next/navigation";
+import Loader from "../components/Loader";
 
 export function Link({ to, href, children, ...props }) {
   const nextHref = href ?? to ?? "#";
@@ -34,7 +35,7 @@ export function Navigate({ to, replace = false }) {
     router.push(to);
   }, [router, to, replace]);
 
-  return null;
+  return <Loader />;
 }
 
 export function useNavigate() {
@@ -91,15 +92,21 @@ export function useSearchParams() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useNextSearchParams();
+  const searchParamsString = searchParams.toString();
+  const searchParamsRef = useRef(searchParamsString);
+
+  useEffect(() => {
+    searchParamsRef.current = searchParamsString;
+  }, [searchParamsString]);
 
   const currentParams = useMemo(
-    () => new URLSearchParams(searchParams.toString()),
-    [searchParams]
+    () => new URLSearchParams(searchParamsString),
+    [searchParamsString]
   );
 
   const setSearchParams = useCallback(
     (nextInit, options = {}) => {
-      const base = new URLSearchParams(searchParams.toString());
+      const base = new URLSearchParams(searchParamsRef.current);
       const resolved =
         typeof nextInit === "function" ? nextInit(base) : nextInit;
       const nextParams = new URLSearchParams();
@@ -116,7 +123,7 @@ export function useSearchParams() {
 
       router.push(href);
     },
-    [router, pathname, searchParams]
+    [router, pathname]
   );
 
   return [currentParams, setSearchParams];

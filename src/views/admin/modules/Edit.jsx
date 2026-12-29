@@ -163,7 +163,7 @@ const EditModule = () => {
   }
 
   return (
-    <LayoutWrapper title="Edit Module">
+    <LayoutWrapper>
       <Row>
         <Col>
           <div className="page-title-box d-flex align-items-center justify-content-between">

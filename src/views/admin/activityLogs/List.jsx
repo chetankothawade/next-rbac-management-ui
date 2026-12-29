@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
@@ -40,6 +40,7 @@ const ActivityLogList = () => {
         currentPage: 1,
         totalPages: 0,
     });
+    const hasMountedSyncRef = useRef(false);
 
     /** URL defaults **/
     const initialPage = Number(searchParams.get("page")) || 1;
@@ -106,16 +107,24 @@ const ActivityLogList = () => {
 
     /** Sync URL parameters **/
     useEffect(() => {
+        if (!hasMountedSyncRef.current) {
+            hasMountedSyncRef.current = true;
+            return;
+        }
+
         const nextParams = new URLSearchParams();
         nextParams.set("page", String(page));
         if (debouncedSearch) nextParams.set("search", debouncedSearch);
         nextParams.set("sortedField", sortedField);
         nextParams.set("sortedBy", sortedBy);
 
-        if (nextParams.toString() !== searchParams.toString()) {
+        const currentQuery =
+            typeof window !== "undefined" ? window.location.search.replace(/^\?/, "") : "";
+
+        if (nextParams.toString() !== currentQuery) {
             setSearchParams(nextParams, { replace: true });
         }
-    }, [page, debouncedSearch, sortedField, sortedBy, searchParams, setSearchParams]);
+    }, [page, debouncedSearch, sortedField, sortedBy, setSearchParams]);
 
     /* =========================================================
        RENDER UI

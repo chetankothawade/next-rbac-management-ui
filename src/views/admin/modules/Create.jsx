@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import * as FeatherIcons from "react-feather";
@@ -23,10 +23,10 @@ const ModuleCreate = () => {
   // form setup
   const {
     register,
+    control,
     handleSubmit,
     setError,
     setValue,
-    watch,
     formState: { errors, touchedFields, isSubmitting },
   } = useForm({
     mode: "onChange",
@@ -38,8 +38,8 @@ const ModuleCreate = () => {
     },
   });
 
-  const isSubModule = watch("is_sub_module");
-  const selectedIcon = watch("icon");
+  const isSubModule = useWatch({ control, name: "is_sub_module" });
+  const selectedIcon = useWatch({ control, name: "icon" });
   const [showIconPicker, setShowIconPicker] = useState(false);
 
   const renderIcon = (name) => {
@@ -108,7 +108,7 @@ const ModuleCreate = () => {
   };
 
   return (
-    <LayoutWrapper title="Create Module">
+    <LayoutWrapper>
       {/* Header */}
       <Row>
             <Col>

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import toast from "react-hot-toast";
 import { motion } from "../../../lib/framer-motion";
 import http from "../../../utils/http";
@@ -28,14 +28,14 @@ const ClientRegister = () => {
 
   const {
     register,
+    control,
     handleSubmit,
-    watch,
     formState: { errors, isSubmitting, touchedFields },
     setError,
     clearErrors,
   } = useForm({ mode: "onBlur" });
 
-  const passwordValue = watch("password");
+  const passwordValue = useWatch({ control, name: "password" });
 
   /** Submit handler */
   const onSubmit = async (data) => {

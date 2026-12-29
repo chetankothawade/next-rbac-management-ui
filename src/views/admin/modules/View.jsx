@@ -51,7 +51,7 @@ const ViewModule = () => {
   }, [fetchData]);
 
   return (
-    <LayoutWrapper title="View Module">
+    <LayoutWrapper>
       {/* Skeleton Like User View */}
       {loading ? (
         <SkeletonLayout>

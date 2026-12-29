@@ -51,7 +51,6 @@ export default function useLayoutTheme() {
 
     if (typeof window !== "undefined") {
       sessionStorage.setItem("data-layout-mode", nextMode);
-      applyLayoutAttributes({ "data-layout-mode": nextMode });
       window.dispatchEvent(new Event(LAYOUT_MODE_EVENT));
     }
   }, []);

@@ -33,12 +33,9 @@ const MENU_LIST = [
 /* ===============================
    Helpers
 ================================ */
-const closeSidebarOnMobile = () => {
-  if (window.innerWidth < 1025) {
-    document.body.classList.remove("vertical-sidebar-enable");
-    document.documentElement.setAttribute("data-sidebar-size", "lg");
-  }
-};
+import { closeMobileSidebar } from "../../../lib/layoutAttributes";
+
+const closeSidebarOnMobile = () => closeMobileSidebar(true);
 
 /* ===============================
    Icon Factory

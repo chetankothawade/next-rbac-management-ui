@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
@@ -49,6 +49,17 @@ const List = () => {
     currentPage: 1,
     totalPages: 0,
   });
+  const activeFetchRef = useRef(null);
+  const isMountedRef = useRef(true);
+  const hasMountedSyncRef = useRef(false);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      activeFetchRef.current?.abort();
+    };
+  }, []);
 
   /* ----------------- URL Default Params ----------------- */
   const initialPage = Number(searchParams.get("page")) || 1;
@@ -111,6 +122,8 @@ const List = () => {
 
   useEffect(() => {
     const controller = new AbortController();
+    activeFetchRef.current?.abort();
+    activeFetchRef.current = controller;
     fetchUsers(controller.signal);
 
     return () => controller.abort();
@@ -118,16 +131,24 @@ const List = () => {
 
   /* ----------------- Sync URL with parameters ----------------- */
   useEffect(() => {
+    if (!hasMountedSyncRef.current) {
+      hasMountedSyncRef.current = true;
+      return;
+    }
+
     const nextParams = new URLSearchParams();
     nextParams.set("page", String(page));
     if (debouncedSearch) nextParams.set("search", debouncedSearch);
     nextParams.set("sortedField", sortedField);
     nextParams.set("sortedBy", sortedBy);
 
-    if (nextParams.toString() !== searchParams.toString()) {
+    const currentQuery =
+      typeof window !== "undefined" ? window.location.search.replace(/^\?/, "") : "";
+
+    if (nextParams.toString() !== currentQuery) {
       setSearchParams(nextParams, { replace: true });
     }
-  }, [page, debouncedSearch, sortedField, sortedBy, searchParams, setSearchParams]);
+  }, [page, debouncedSearch, sortedField, sortedBy, setSearchParams]);
 
   /* ---------------------------------------------------------
      DELETE USER
@@ -142,21 +163,26 @@ const List = () => {
         confirmButtonText: t("swal.confirm_delete"),
       });
 
-      if (!confirm.isConfirmed) return;
+      if (!confirm.isConfirmed || !isMountedRef.current) return;
 
       try {
         const response = await userService.delete(uuid);
 
-        if (response?.data?.status) {
+        if (response?.data?.status && isMountedRef.current) {
           toast.success(
             response?.data?.message || t("toast.user_deleted")
           );
-          fetchUsers();
+          const controller = new AbortController();
+          activeFetchRef.current?.abort();
+          activeFetchRef.current = controller;
+          fetchUsers(controller.signal);
         }
       } catch (error) {
-        toast.error(
-          error.response?.data?.message || t("toast.delete_failed")
-        );
+        if (isMountedRef.current) {
+          toast.error(
+            error.response?.data?.message || t("toast.delete_failed")
+          );
+        }
       }
     },
     [fetchUsers, t]
@@ -177,21 +203,26 @@ const List = () => {
         confirmButtonText: t("swal.confirm"),
       });
 
-      if (!confirm.isConfirmed) return;
+      if (!confirm.isConfirmed || !isMountedRef.current) return;
 
       try {
         const response = await userService.updateStatus(uuid, next);
 
-        if (response?.data?.status) {
+        if (response?.data?.status && isMountedRef.current) {
           toast.success(
             t("toast.status_updated", { status: t(`status.${next}`) })
           );
-          fetchUsers();
+          const controller = new AbortController();
+          activeFetchRef.current?.abort();
+          activeFetchRef.current = controller;
+          fetchUsers(controller.signal);
         }
       } catch (error) {
-        toast.error(
-          error.response?.data?.message || t("toast.status_failed")
-        );
+        if (isMountedRef.current) {
+          toast.error(
+            error.response?.data?.message || t("toast.status_failed")
+          );
+        }
       }
     },
     [fetchUsers, t]

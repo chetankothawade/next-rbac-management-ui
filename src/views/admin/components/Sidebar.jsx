@@ -10,15 +10,9 @@ import { useSelector } from "react-redux";
 import SidebarSkeleton from "../../../components/Skeleton/SidebarSkeleton";
 import iconNames from "../../../utils/reactFeatherIcons.json";
 import { isSafeInternalPath } from "../../../utils/helpers";
+import { closeMobileSidebar } from "../../../lib/layoutAttributes";
 
-
-const closeSidebarOnMobile = () => {
-  const width = window.innerWidth;
-  if (width < 1025) {
-    document.body.classList.remove("vertical-sidebar-enable");
-    document.documentElement.setAttribute("data-sidebar-size", "lg");
-  }
-};
+const closeSidebarOnMobile = () => closeMobileSidebar(true);
 
 const iconNameSet = new Set(iconNames);
 

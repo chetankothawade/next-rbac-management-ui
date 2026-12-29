@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Row, Col, Card, Table, Form } from "react-bootstrap";
 import toast from "react-hot-toast";
@@ -13,6 +13,14 @@ const ModuleAccess = () => {
   const [modules, setModules] = useState([]);
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   /* -------------------------------------------------------------------------- */
   /*                              Fetch Matrix                                  */
@@ -59,6 +67,8 @@ const ModuleAccess = () => {
         module_id: moduleId,
         enabled,
       });
+
+      if (!isMountedRef.current) return;
 
       // Optimistic update
       setModules((prev) =>

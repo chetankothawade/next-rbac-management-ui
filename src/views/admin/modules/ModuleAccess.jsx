@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Row, Col, Card, Form, Table, Button } from "react-bootstrap";
 import toast from "react-hot-toast";
@@ -25,12 +25,25 @@ const ModuleAccess = () => {
   const page = searchParams.get("page") || 0;
 
   const [selectedUser, setSelectedUser] = useState("");
+  const modulesAbortRef = useRef(null);
 
+  useEffect(() => {
+    return () => {
+      modulesAbortRef.current?.abort();
+    };
+  }, []);
 
   /* -------------------------------------------------------------------------- */
   /*              Fetch Modules + Permissions For Selected User                 */
   /* -------------------------------------------------------------------------- */
-  const fetchModules = useCallback(async (userUuid, signal) => {
+  const fetchModules = useCallback(async (userUuid, externalSignal) => {
+    modulesAbortRef.current?.abort();
+    const controller = externalSignal ? null : new AbortController();
+    if (controller) {
+      modulesAbortRef.current = controller;
+    }
+    const signal = externalSignal || controller.signal;
+
     try {
       setLoadingModules(true);
       const { data } = await http.get(
@@ -97,6 +110,7 @@ const ModuleAccess = () => {
     setSelectedUser(userUuid);
 
     if (!userUuid) {
+      modulesAbortRef.current?.abort();
       setModules([]);
       setUserPermissions([]);
       return;

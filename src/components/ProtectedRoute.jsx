@@ -2,7 +2,6 @@
 
 import React, { useEffect } from "react";
 import { Navigate } from "react-router-dom";
-import { usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import Loader from "../components/Loader";
 import { fetchAccess } from "../redux/accessSlice";
@@ -15,12 +14,8 @@ const ProtectedRoute = ({
   allowedRoles = null,
 }) => {
   const dispatch = useDispatch();
-  const pathname = usePathname();
-  const isClient = /^\/client(\/|$)/.test(pathname);
 
-  const userData = useSelector((state) =>
-    isClient ? state.auth.user : state.auth.admin
-  );
+  const userData = useSelector((state) => state.auth.admin);
   const list = useSelector((state) => state.access.list);
   const roleModules = useSelector((state) => state.access.roleModules);
   const loading = useSelector((state) => state.access.loading);

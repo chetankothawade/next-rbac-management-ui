@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
+import { closeMobileSidebar } from "../lib/layoutAttributes";
 
 export default function useSidebarDismiss(pathname) {
   const handleOutsideClick = useCallback((event) => {
@@ -27,8 +28,6 @@ export default function useSidebarDismiss(pathname) {
   }, [handleOutsideClick]);
 
   useEffect(() => {
-    if (window.innerWidth < 1025) {
-      document.body.classList.remove("vertical-sidebar-enable");
-    }
+    closeMobileSidebar(false);
   }, [pathname]);
 }

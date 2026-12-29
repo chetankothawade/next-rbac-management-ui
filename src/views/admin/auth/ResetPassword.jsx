@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import http from "../../../utils/http";
@@ -32,17 +32,17 @@ const ResetPassword = () => {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting, touchedFields },
     setError,
     clearErrors,
     setValue,
-    watch,
   } = useForm({
     mode: "onBlur",
   });
 
-  const passwordValue = watch("password");
+  const passwordValue = useWatch({ control, name: "password" });
 
   useEffect(() => {
     if (token) setValue("token", token);

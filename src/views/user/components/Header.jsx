@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useState } from "react";
 import { Dropdown } from "react-bootstrap";
 import { Link } from "react-router-dom";
 
@@ -9,10 +9,12 @@ import { useAuthContext } from "../../../redux/hooks/useAuthContext";
 
 import http from "../../../utils/http";
 import { formatString } from "../../../utils/helpers";
+import { toggleSidebarMenu } from "../../../lib/layoutAttributes";
 import LightDark from "../../../components/layout/LightDark";
 
 const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
   const { handleLogout } = useAuthHandlers();
+  const [loggingOut, setLoggingOut] = useState(false);
 
   /** Auth Context */
   const {
@@ -23,12 +25,12 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
 
   const userAvatar = "/assets/images/users/avatar.jpg";
 
-  //const clientUuid = authUser?.client?.uuid || null;
-
   /**
    * Handle logout (admin / client aware)
    */
-  const onLogout = useCallback(async () => {
+  const onLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       const response = await http.post("client/logout", { role: authType });
       handleLogout(response, authType);
@@ -36,42 +38,9 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
       if (process.env.NODE_ENV !== "production") {
         console.error("Logout error:", error);
       }
+      setLoggingOut(false);
     }
-  }, [handleLogout, authType]);
-
-  /**
-   * Toggle sidebar
-   */
-  const toggleMenu = useCallback(() => {
-    const width = document.documentElement.clientWidth;
-    const layout = document.documentElement.getAttribute("data-layout");
-    const sidebarSize = document.documentElement.getAttribute("data-sidebar-size");
-
-    // Toggle hamburger icon animation
-    if (width > 767) {
-      document.querySelector(".hamburger-icon")?.classList.toggle("open");
-    }
-
-    // Only apply on vertical / semibox layouts
-    if (layout === "vertical" || layout === "semibox") {
-      if (width > 767 && width < 1025) {
-        document.body.classList.remove("vertical-sidebar-enable");
-        document.documentElement.setAttribute(
-          "data-sidebar-size",
-          sidebarSize === "sm" ? "" : "sm"
-        );
-      } else if (width >= 1025) {
-        document.body.classList.remove("vertical-sidebar-enable");
-        document.documentElement.setAttribute(
-          "data-sidebar-size",
-          sidebarSize === "lg" ? "sm" : "lg"
-        );
-      } else {
-        document.body.classList.add("vertical-sidebar-enable");
-        document.documentElement.setAttribute("data-sidebar-size", "lg");
-      }
-    }
-  }, []);
+  };
 
   return (
     <header id="page-topbar" className={headerClass}>
@@ -81,7 +50,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
           {/* Sidebar Toggle */}
           <div className="d-flex">
             <button
-              onClick={toggleMenu}
+              onClick={toggleSidebarMenu}
               type="button"
               className="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger"
               id="topnav-hamburger-icon"
@@ -131,7 +100,7 @@ const Header = ({ onChangeLayoutMode, layoutMode, headerClass }) => {
                   </h6>
 
                   {/* Logout */}
-                  <Dropdown.Item as="button" onClick={onLogout}>
+                  <Dropdown.Item as="button" onClick={onLogout} disabled={loggingOut}>
                     <i className="mdi mdi-logout text-muted fs-16 me-1" />
                     Logout
                   </Dropdown.Item>

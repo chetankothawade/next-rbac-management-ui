@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { Link, useSearchParams, useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
@@ -36,6 +36,17 @@ const ModuleList = () => {
         currentPage: 1,
         totalPages: 0,
     });
+    const activeFetchRef = useRef(null);
+    const isMountedRef = useRef(true);
+    const hasMountedSyncRef = useRef(false);
+
+    useEffect(() => {
+        isMountedRef.current = true;
+        return () => {
+            isMountedRef.current = false;
+            activeFetchRef.current?.abort();
+        };
+    }, []);
 
     /* ----------------- URL Defaults ----------------- */
     const initialPage = Number(searchParams.get("page")) || 1;
@@ -97,6 +108,8 @@ const ModuleList = () => {
 
     useEffect(() => {
         const controller = new AbortController();
+        activeFetchRef.current?.abort();
+        activeFetchRef.current = controller;
         fetchModules(controller.signal);
 
         return () => controller.abort();
@@ -104,16 +117,24 @@ const ModuleList = () => {
 
     /* ----------------- Sync URL With Params ----------------- */
     useEffect(() => {
+        if (!hasMountedSyncRef.current) {
+            hasMountedSyncRef.current = true;
+            return;
+        }
+
         const nextParams = new URLSearchParams();
         nextParams.set("page", String(page));
         if (debouncedSearch) nextParams.set("search", debouncedSearch);
         nextParams.set("sortedField", sortedField);
         nextParams.set("sortedBy", sortedBy);
 
-        if (nextParams.toString() !== searchParams.toString()) {
+        const currentQuery =
+            typeof window !== "undefined" ? window.location.search.replace(/^\?/, "") : "";
+
+        if (nextParams.toString() !== currentQuery) {
             setSearchParams(nextParams, { replace: true });
         }
-    }, [page, debouncedSearch, sortedField, sortedBy, searchParams, setSearchParams]);
+    }, [page, debouncedSearch, sortedField, sortedBy, setSearchParams]);
 
 
     /* ---------------------------------------------------------
@@ -129,18 +150,23 @@ const ModuleList = () => {
                 confirmButtonText: "Yes, delete!",
             });
 
-            if (!confirm.isConfirmed) return;
+            if (!confirm.isConfirmed || !isMountedRef.current) return;
 
             try {
                 const response = await moduleService.delete(id);
 
-                if (response?.data?.status) {
+                if (response?.data?.status && isMountedRef.current) {
                     toast.success("Module deleted");
-                    fetchModules();
+                    const controller = new AbortController();
+                    activeFetchRef.current?.abort();
+                    activeFetchRef.current = controller;
+                    fetchModules(controller.signal);
                 }
 
             } catch (error) {
-                toast.error(error.response?.data?.message || "Failed to delete module");
+                if (isMountedRef.current) {
+                    toast.error(error.response?.data?.message || "Failed to delete module");
+                }
             }
         },
         [fetchModules]
@@ -161,18 +187,23 @@ const ModuleList = () => {
                 confirmButtonText: "Yes",
             });
 
-            if (!confirm.isConfirmed) return;
+            if (!confirm.isConfirmed || !isMountedRef.current) return;
 
             try {
                 const response = await moduleService.updateStatus(id, next);
 
-                if (response?.data?.status) {
+                if (response?.data?.status && isMountedRef.current) {
                     toast.success(`Module marked as ${next}`);
-                    fetchModules();
+                    const controller = new AbortController();
+                    activeFetchRef.current?.abort();
+                    activeFetchRef.current = controller;
+                    fetchModules(controller.signal);
                 }
 
             } catch (error) {
-                toast.error(error.message || "Failed to update status");
+                if (isMountedRef.current) {
+                    toast.error(error.message || "Failed to update status");
+                }
             }
         },
         [fetchModules]
